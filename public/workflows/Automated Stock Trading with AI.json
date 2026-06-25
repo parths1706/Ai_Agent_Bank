@@ -1,0 +1,673 @@
+{
+  "name": "Automated Stock Trading with AI",
+  "nodes": [
+    {
+      "parameters": {
+        "url": "https://paper-api.alpaca.markets/v2/account",
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpCustomAuth",
+        "sendQuery": true,
+        "queryParameters": {
+          "parameters": [
+            {}
+          ]
+        },
+        "options": {}
+      },
+      "id": "4fc29990-16d8-4ad9-aac0-838c85993165",
+      "name": "Alpaca-get-account-info",
+      "type": "n8n-nodes-base.httpRequest",
+      "position": [
+        -1056,
+        592
+      ],
+      "executeOnce": true,
+      "typeVersion": 4.2
+    },
+    {
+      "parameters": {
+        "method": "DELETE",
+        "url": "=https://paper-api.alpaca.markets/v2/positions/{{$json.asset_id}}",
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpCustomAuth",
+        "sendQuery": true,
+        "queryParameters": {
+          "parameters": [
+            {}
+          ]
+        },
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {}
+          ]
+        },
+        "sendBody": true,
+        "bodyParameters": {
+          "parameters": [
+            {}
+          ]
+        },
+        "options": {}
+      },
+      "id": "e94f5d9c-9215-424a-8396-11d732f2d993",
+      "name": "Alpaca-post-order-sell",
+      "type": "n8n-nodes-base.httpRequest",
+      "position": [
+        704,
+        480
+      ],
+      "typeVersion": 4.2
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "https://paper-api.alpaca.markets/v2/orders",
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpCustomAuth",
+        "sendQuery": true,
+        "queryParameters": {
+          "parameters": [
+            {}
+          ]
+        },
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {}
+          ]
+        },
+        "sendBody": true,
+        "bodyParameters": {
+          "parameters": [
+            {
+              "name": "symbol",
+              "value": "={{ $json.symbol }}"
+            },
+            {
+              "name": "notional",
+              "value": "={{ $json.market_value_per_symbol.toFixed(2) }}"
+            },
+            {
+              "name": "side",
+              "value": "buy"
+            },
+            {
+              "name": "type",
+              "value": "market"
+            },
+            {
+              "name": "time_in_force",
+              "value": "day"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "id": "7936570f-a753-40a9-9893-b51f3294898b",
+      "name": "Alpaca-post-order-buy",
+      "type": "n8n-nodes-base.httpRequest",
+      "position": [
+        704,
+        688
+      ],
+      "typeVersion": 4.2
+    },
+    {
+      "parameters": {
+        "jsCode": "// Loop over input items and add a new field called 'myNewField' to the JSON of each one\n// Sort the array by sentimentScore in descending order\nconst sortedItems = $input.all().sort((a, b) => b.json.sentimentScore - a.json.sentimentScore);\n\n// Get the top 4 items\nconst top4Items = sortedItems.slice(0, 4);\n\n// Return the result in the n8n expected format\nreturn top4Items\n\n\n"
+      },
+      "id": "52bc6078-24a4-4236-8fbf-838e1970ad62",
+      "name": "filter_top_sentiment_score",
+      "type": "n8n-nodes-base.code",
+      "position": [
+        -400,
+        592
+      ],
+      "typeVersion": 2
+    },
+    {
+      "parameters": {
+        "documentId": {
+          "__rl": true,
+          "mode": "list",
+          "value": "1tQDBVDqn5v08GOsjupjV8o3Jzqd4-fKoSoGhWLEOTww",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1tQDBVDqn5v08GOsjupjV8o3Jzqd4-fKoSoGhWLEOTww/edit?usp=drivesdk",
+          "cachedResultName": "Stock Sentiment"
+        },
+        "sheetName": {
+          "__rl": true,
+          "mode": "list",
+          "value": "gid=0",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1tQDBVDqn5v08GOsjupjV8o3Jzqd4-fKoSoGhWLEOTww/edit#gid=0",
+          "cachedResultName": "sentiments"
+        },
+        "filtersUI": {
+          "values": [
+            {
+              "lookupColumn": "date",
+              "lookupValue": "={{$today}}\n"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "id": "156dbcda-1a7a-4256-8d6e-511bde1ec649",
+      "name": "read_sentiments_score_today",
+      "type": "n8n-nodes-base.googleSheets",
+      "position": [
+        -624,
+        592
+      ],
+      "typeVersion": 4.6
+    },
+    {
+      "parameters": {
+        "operation": "appendOrUpdate",
+        "documentId": {
+          "__rl": true,
+          "mode": "list",
+          "value": "1tQDBVDqn5v08GOsjupjV8o3Jzqd4-fKoSoGhWLEOTww",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1tQDBVDqn5v08GOsjupjV8o3Jzqd4-fKoSoGhWLEOTww/edit?usp=drivesdk",
+          "cachedResultName": "Stock Sentiment"
+        },
+        "sheetName": {
+          "__rl": true,
+          "mode": "list",
+          "value": 449152551,
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1tQDBVDqn5v08GOsjupjV8o3Jzqd4-fKoSoGhWLEOTww/edit#gid=449152551",
+          "cachedResultName": "balance"
+        },
+        "columns": {
+          "value": {
+            "date": "={{$today}}\n",
+            "change": "={{($json.equity- $json.last_equity)/ $json.last_equity}}",
+            "balance": "={{ $json.equity }}"
+          },
+          "schema": [
+            {
+              "id": "date",
+              "type": "string",
+              "display": true,
+              "removed": false,
+              "required": false,
+              "displayName": "date",
+              "defaultMatch": false,
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "balance",
+              "type": "string",
+              "display": true,
+              "removed": false,
+              "required": false,
+              "displayName": "balance",
+              "defaultMatch": false,
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "change",
+              "type": "string",
+              "display": true,
+              "removed": false,
+              "required": false,
+              "displayName": "change",
+              "defaultMatch": false,
+              "canBeUsedToMatch": true
+            }
+          ],
+          "mappingMode": "defineBelow",
+          "matchingColumns": [
+            "date"
+          ],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": false
+        },
+        "options": {
+          "useAppend": true
+        }
+      },
+      "id": "18fdd4f3-6680-4330-9b7c-f8b44b28b6ba",
+      "name": "write_account_balace_today",
+      "type": "n8n-nodes-base.googleSheets",
+      "position": [
+        -848,
+        592
+      ],
+      "typeVersion": 4.6
+    },
+    {
+      "parameters": {
+        "url": "https://paper-api.alpaca.markets/v2/positions",
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpCustomAuth",
+        "sendQuery": true,
+        "queryParameters": {
+          "parameters": [
+            {}
+          ]
+        },
+        "options": {}
+      },
+      "id": "bc91917b-19d4-438d-8714-6d5c5aedea54",
+      "name": "Alpaca_get_open_positions",
+      "type": "n8n-nodes-base.httpRequest",
+      "position": [
+        -176,
+        592
+      ],
+      "executeOnce": true,
+      "typeVersion": 4.2,
+      "alwaysOutputData": true
+    },
+    {
+      "parameters": {
+        "jsCode": "// Accessing data from the previous nodes\nconst openPositions = $('Alpaca_get_open_positions').all();\nconst topSentiment = $(\"filter_top_sentiment_score\").all();\n\n// Extracting the symbols for easier comparison\nconst openPositionSymbols = openPositions.map(pos => pos.json.symbol);\nconst topSentimentSymbols = topSentiment.map(sen => sen.json.stock);\n\n// Table 1: Open positions not in the top sentiment filter\nconst positionsNotInTopSentiment = openPositions\n  .filter(pos => !topSentimentSymbols.includes(pos.json.symbol))\n  .map(pos => ({\n    symbol: pos.json.symbol,\n    market_value: pos.json.market_value,\n    qty: pos.json.qty,\n    asset_id : pos.json.asset_id\n  }));\n\n// Table 2: Symbols from top sentiment not in open positions\nconst symbolsNotInOpenPositions = topSentiment\n  .filter(sen => !openPositionSymbols.includes(sen.json.stock))\n  .map(sen => ({\n    symbol: sen.json.stock,\n  }));\n\n// Calculate the total market value of the first table\nconst totalMarketValue = positionsNotInTopSentiment.reduce((sum, pos) => {\n  return sum + parseFloat(pos.market_value);\n}, 0);\n\n// Calculate the value to be assigned to each symbol in the second table\nconst valuePerSymbol = symbolsNotInOpenPositions.length > 0\n  ? totalMarketValue / symbolsNotInOpenPositions.length\n  : 0;\n\n// Add the calculated value to each symbol in the second table\nconst symbolsWithMarketValue = symbolsNotInOpenPositions.map(item => ({\n  ...item,\n  market_value_per_symbol: valuePerSymbol,\n}));\n\n// Returning the two tables as separate outputs\nreturn [\n  {\n    json: {\n      positions_not_in_top_sentiment: positionsNotInTopSentiment,\n    \n    symbols_not_in_open_positions: symbolsWithMarketValue,\n    \n  }}\n];"
+      },
+      "id": "d9d76341-2092-4968-a68a-5e73cf40b738",
+      "name": "create_positions_to_close_and_positions_two_open",
+      "type": "n8n-nodes-base.code",
+      "position": [
+        48,
+        592
+      ],
+      "typeVersion": 2
+    },
+    {
+      "parameters": {
+        "fieldToSplitOut": "symbols_not_in_open_positions",
+        "options": {}
+      },
+      "id": "5be125e2-d0c0-492c-a800-4d968f9e6837",
+      "name": "positions_to_open",
+      "type": "n8n-nodes-base.splitOut",
+      "position": [
+        272,
+        688
+      ],
+      "typeVersion": 1
+    },
+    {
+      "parameters": {
+        "fieldToSplitOut": "positions_not_in_top_sentiment",
+        "options": {}
+      },
+      "id": "6c39c49c-555e-4c85-897f-10f65de211d1",
+      "name": "positions_to_close",
+      "type": "n8n-nodes-base.splitOut",
+      "position": [
+        480,
+        480
+      ],
+      "typeVersion": 1
+    },
+    {
+      "parameters": {},
+      "id": "cdd99e82-75c0-4ac1-9c77-b26a3e65d8a0",
+      "name": "merge_orders_to_write_to_sheets",
+      "type": "n8n-nodes-base.merge",
+      "position": [
+        928,
+        592
+      ],
+      "typeVersion": 3.2
+    },
+    {
+      "parameters": {
+        "content": "## Alpaca Trading 📈\nthis workflow takes the sentiment analysis made by our sentiment analysis bot workflow ([template link](https://n8n.io/workflows/5369-automated-stock-sentiment-analysis-with-google-gemini-and-eodhd-news-api/)) and translates it into automated trading actions using a paper trading account on Alpaca. It manages the portfolio by selling underperforming assets and buying stocks with high positive sentiment.",
+        "height": 380,
+        "width": 400
+      },
+      "id": "373c971a-4ded-477d-903c-3ec9e739a5de",
+      "name": "Sticky Note2",
+      "type": "n8n-nodes-base.stickyNote",
+      "position": [
+        -1840,
+        288
+      ],
+      "typeVersion": 1
+    },
+    {
+      "parameters": {
+        "operation": "append",
+        "documentId": {
+          "__rl": true,
+          "mode": "list",
+          "value": "1tQDBVDqn5v08GOsjupjV8o3Jzqd4-fKoSoGhWLEOTww",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1tQDBVDqn5v08GOsjupjV8o3Jzqd4-fKoSoGhWLEOTww/edit?usp=drivesdk",
+          "cachedResultName": "Stock Sentiment"
+        },
+        "sheetName": {
+          "__rl": true,
+          "mode": "list",
+          "value": 486231870,
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1tQDBVDqn5v08GOsjupjV8o3Jzqd4-fKoSoGhWLEOTww/edit#gid=486231870",
+          "cachedResultName": "positions"
+        },
+        "columns": {
+          "value": {
+            "date": "={{ $today }}",
+            "order": "={{ $json.side }}",
+            "value": "={{ $if( $json.side == \"buy\",$json.notional,$('positions_to_close').item.json.market_value) }}",
+            "symbol": "={{ $json.symbol }}"
+          },
+          "schema": [
+            {
+              "id": "date",
+              "type": "string",
+              "display": true,
+              "removed": false,
+              "required": false,
+              "displayName": "date",
+              "defaultMatch": false,
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "symbol",
+              "type": "string",
+              "display": true,
+              "required": false,
+              "displayName": "symbol",
+              "defaultMatch": false,
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "order",
+              "type": "string",
+              "display": true,
+              "required": false,
+              "displayName": "order",
+              "defaultMatch": false,
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "value",
+              "type": "string",
+              "display": true,
+              "removed": false,
+              "required": false,
+              "displayName": "value",
+              "defaultMatch": false,
+              "canBeUsedToMatch": true
+            }
+          ],
+          "mappingMode": "defineBelow",
+          "matchingColumns": [
+            "date"
+          ],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": false
+        },
+        "options": {}
+      },
+      "id": "06e9fe7f-dac5-4351-9f15-c1c54bf87e8b",
+      "name": "Google Sheets",
+      "type": "n8n-nodes-base.googleSheets",
+      "position": [
+        1152,
+        592
+      ],
+      "typeVersion": 4.6
+    },
+    {
+      "parameters": {
+        "amount": 2,
+        "unit": "minutes"
+      },
+      "id": "cb9ee216-bfea-4fe5-9e6f-4629a2b4a532",
+      "name": "Wait",
+      "type": "n8n-nodes-base.wait",
+      "position": [
+        480,
+        688
+      ],
+      "webhookId": "3d1031f5-7a20-4c3a-8791-748e93830402",
+      "typeVersion": 1.1
+    },
+    {
+      "parameters": {
+        "rule": {
+          "interval": [
+            {
+              "triggerAtHour": 16,
+              "triggerAtMinute": 45
+            }
+          ]
+        }
+      },
+      "id": "f0392051-bcf0-4973-91b3-6f0b4b9587be",
+      "name": "Schedule Trigger",
+      "type": "n8n-nodes-base.scheduleTrigger",
+      "position": [
+        -1280,
+        592
+      ],
+      "typeVersion": 1.2
+    },
+    {
+      "parameters": {
+        "content": "## 1. Daily Trigger and Account Snapshot 📈\n**Schedule Trigger:** The workflow is automatically triggered every day at 4:45 PM (Asia/Jerusalem time). The time is set so it will run after the stock market in the US open\n\n**Alpaca-get-account-info:** It starts by fetching your current Alpaca paper trading account information, like your equity and balance.\n\n**write_account_balace_today:** This node logs your account balance for the day into a Google Sheet named \"balance\". It also calculates and records the daily percentage change in your balance, allowing you to track performance over time.",
+        "height": 560,
+        "width": 620,
+        "color": 6
+      },
+      "id": "b5db227a-7ead-42dc-ac72-1cbc80c0c885",
+      "name": "Sticky Note1",
+      "type": "n8n-nodes-base.stickyNote",
+      "position": [
+        -1328,
+        288
+      ],
+      "typeVersion": 1
+    },
+    {
+      "parameters": {
+        "content": "## 2. Sentiment-Based Stock Selection 👍👎\n**read_sentiments_score_today:** The workflow reads the sentiment scores from a google sheet the scores were generated by a \"Sentiment Analysis Bot\"([template link](https://n8n.io/workflows/5369-automated-stock-sentiment-analysis-with-google-gemini-and-eodhd-news-api/)) for the current day from the \"sentiments\" sheet in a sentiment analysis Google Sheet.\n\n**filter_top_sentiment_score:** This code block selects the top four stocks with the highest sentiment scores from the list, focusing your trading strategy on the most promising assets.\n\n**Alpaca_get_open_positions:** It then retrieves a list of all currently open positions in your Alpaca account to compare against the top sentiment stocks.",
+        "height": 560,
+        "width": 620
+      },
+      "id": "1a64a616-a084-4e4a-b4a2-f77497ecc107",
+      "name": "Sticky Note3",
+      "type": "n8n-nodes-base.stickyNote",
+      "position": [
+        -656,
+        288
+      ],
+      "typeVersion": 1
+    },
+    {
+      "parameters": {
+        "content": "## 3. Trading Logic and Execution ⚙️\n**create_positions_to_close_and_positions_two_open:** This is the core logic of your trading strategy. The code compares the stocks you currently hold with the top four sentiment stocks for the day.\n\nIt identifies which of your current positions are no longer in the top four and marks them to be sold.\n\nIt identifies which of the top four sentiment stocks you do not currently own and marks them to be bought.\n\nIt calculates the total market value of the positions to be sold and divides that amount equally among the new stocks to be purchased.\n\n**positions_to_close:** This node takes the list of stocks to be sold and processes them one by one.\n\n**Alpaca-post-order-sell:** For each stock in the \"to-sell\" list, this node sends a \"sell\" order to Alpaca to close the position.\n\n**Wait:** A two-minute pause is implemented to ensure that the sell orders are processed and the funds are available before the buy orders are placed.\n\n**positions_to_open:** This node takes the list of top-sentiment stocks that you don't currently own.\n\n**Alpaca-post-order-buy:** For each of these stocks, a \"buy\" order is sent to Alpaca using the allocated portion of the funds from the sold assets.",
+        "height": 840,
+        "width": 840,
+        "color": 3
+      },
+      "id": "46e351d7-38a9-468c-8a79-4002939ad75d",
+      "name": "Sticky Note4",
+      "type": "n8n-nodes-base.stickyNote",
+      "position": [
+        0,
+        0
+      ],
+      "typeVersion": 1
+    },
+    {
+      "parameters": {
+        "content": "## 4. Logging and Record-Keeping 📝\n**merge_orders_to_write_to_sheets:** This node gathers the results from both the buy and sell orders.\n\n**Google Sheets (Append):** Finally, the details of every trade (date, symbol, order type, and value) are logged in the \"positions\" sheet of your Google Sheet, providing a complete record of all trading activity.",
+        "height": 520,
+        "width": 520,
+        "color": 4
+      },
+      "id": "e03204a4-232c-4150-b557-c8e5538ef779",
+      "name": "Sticky Note5",
+      "type": "n8n-nodes-base.stickyNote",
+      "position": [
+        880,
+        320
+      ],
+      "typeVersion": 1
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "Wait": {
+      "main": [
+        [
+          {
+            "node": "Alpaca-post-order-buy",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Schedule Trigger": {
+      "main": [
+        [
+          {
+            "node": "Alpaca-get-account-info",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "positions_to_open": {
+      "main": [
+        [
+          {
+            "node": "Wait",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "positions_to_close": {
+      "main": [
+        [
+          {
+            "node": "Alpaca-post-order-sell",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Alpaca-post-order-buy": {
+      "main": [
+        [
+          {
+            "node": "merge_orders_to_write_to_sheets",
+            "type": "main",
+            "index": 1
+          }
+        ]
+      ]
+    },
+    "Alpaca-post-order-sell": {
+      "main": [
+        [
+          {
+            "node": "merge_orders_to_write_to_sheets",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Alpaca-get-account-info": {
+      "main": [
+        [
+          {
+            "node": "write_account_balace_today",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Alpaca_get_open_positions": {
+      "main": [
+        [
+          {
+            "node": "create_positions_to_close_and_positions_two_open",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "filter_top_sentiment_score": {
+      "main": [
+        [
+          {
+            "node": "Alpaca_get_open_positions",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "write_account_balace_today": {
+      "main": [
+        [
+          {
+            "node": "read_sentiments_score_today",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "read_sentiments_score_today": {
+      "main": [
+        [
+          {
+            "node": "filter_top_sentiment_score",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "merge_orders_to_write_to_sheets": {
+      "main": [
+        [
+          {
+            "node": "Google Sheets",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "create_positions_to_close_and_positions_two_open": {
+      "main": [
+        [
+          {
+            "node": "positions_to_close",
+            "type": "main",
+            "index": 0
+          },
+          {
+            "node": "positions_to_open",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1",
+    "binaryMode": "separate"
+  },
+  "versionId": "554d961f-cabb-4f13-bfcc-0c50ecd7d680",
+  "meta": {
+    "instanceId": "8423ef9354615071201f014b4e3db4a1a01808210ebfcdbebc34dd0494c0064b"
+  },
+  "id": "AgAQzF05xNXPn4j0",
+  "tags": []
+}

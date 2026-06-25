@@ -1,0 +1,382 @@
+{
+  "name": "Practice Job Interviews with Voice AI",
+  "nodes": [
+    {
+      "parameters": {
+        "httpMethod": "POST",
+        "path": "df27691d-564e-4207-8d9f-26a239f7a410",
+        "responseMode": "responseNode",
+        "options": {}
+      },
+      "id": "ea86a656-d8cb-4830-a976-ceccdc22380a",
+      "name": "Webhook",
+      "type": "n8n-nodes-base.webhook",
+      "position": [
+        1328,
+        944
+      ],
+      "webhookId": "df27691d-564e-4207-8d9f-26a239f7a410",
+      "typeVersion": 2
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 2
+          },
+          "combinator": "and",
+          "conditions": [
+            {
+              "id": "fb60c269-8e2f-4ba7-a278-4a0f7e8eb598",
+              "operator": {
+                "type": "string",
+                "operation": "empty",
+                "singleValue": true
+              },
+              "leftValue": "={{ $json.body.conversationHistory }}",
+              "rightValue": ""
+            }
+          ]
+        },
+        "options": {}
+      },
+      "id": "c42fa491-8f41-49f0-bd7b-527aa3c96d7c",
+      "name": "If",
+      "type": "n8n-nodes-base.if",
+      "position": [
+        1648,
+        896
+      ],
+      "typeVersion": 2.2
+    },
+    {
+      "parameters": {},
+      "id": "b3171210-b83b-4892-b57c-5c867342806f",
+      "name": "Merge",
+      "type": "n8n-nodes-base.merge",
+      "position": [
+        2384,
+        912
+      ],
+      "typeVersion": 3.2
+    },
+    {
+      "parameters": {
+        "promptType": "define",
+        "text": "={{ $json.prompt }}",
+        "batching": {}
+      },
+      "id": "a7b0b931-6c25-4c52-b29f-35900dd0a5e5",
+      "name": "Basic LLM Chain",
+      "type": "@n8n/n8n-nodes-langchain.chainLlm",
+      "position": [
+        2608,
+        784
+      ],
+      "typeVersion": 1.7
+    },
+    {
+      "parameters": {
+        "options": {}
+      },
+      "id": "0d41c3fa-5f4f-4be7-8722-16bead34d774",
+      "name": "Google Gemini Chat Model",
+      "type": "@n8n/n8n-nodes-langchain.lmChatGoogleGemini",
+      "position": [
+        2624,
+        1072
+      ],
+      "typeVersion": 1
+    },
+    {
+      "parameters": {
+        "respondWith": "json",
+        "responseBody": "={{ ({\n  \"question\": $json.newQuestion,\n  \"conversationHistory\": $json.updatedHistory\n}) }}",
+        "options": {}
+      },
+      "id": "7450e490-20f1-4911-857e-1e721cc0f935",
+      "name": "Respond to Webhook",
+      "type": "n8n-nodes-base.respondToWebhook",
+      "position": [
+        3312,
+        784
+      ],
+      "typeVersion": 1.4
+    },
+    {
+      "parameters": {
+        "content": "START HERE\nThis workflow starts when it receives a POST request from the frontend UI. It checks if it's the first question or a follow-up.",
+        "height": 256,
+        "width": 304
+      },
+      "id": "1fd4dbf1-b2f0-4cef-8d04-cbaad604187a",
+      "name": "Sticky Note",
+      "type": "n8n-nodes-base.stickyNote",
+      "position": [
+        1264,
+        816
+      ],
+      "typeVersion": 1
+    },
+    {
+      "parameters": {
+        "content": "1. First Question\nIf it's the start of the interview, this node creates the initial prompt for the AI, using the resume text and job description sent from the UI.",
+        "color": 3
+      },
+      "id": "cac6ccf1-ef76-45ee-a42a-7ff27b618501",
+      "name": "Sticky Note1",
+      "type": "n8n-nodes-base.stickyNote",
+      "position": [
+        1904,
+        560
+      ],
+      "typeVersion": 1
+    },
+    {
+      "parameters": {
+        "content": "2. Follow-up Question\nFor all subsequent turns, this node creates a different prompt that includes the conversation history, asking the AI for a logical follow-up question.",
+        "width": 352,
+        "color": 5
+      },
+      "id": "dc4d2ec7-6818-442f-8939-9732cf3ca11f",
+      "name": "Sticky Note3",
+      "type": "n8n-nodes-base.stickyNote",
+      "position": [
+        1872,
+        1184
+      ],
+      "typeVersion": 1
+    },
+    {
+      "parameters": {
+        "content": "3. AI Brain (Google Gemini)\nThe prompt is sent to the Google Gemini model to generate the interview question. Remember to add your own Google Gemini API credential here!"
+      },
+      "id": "6bb27d4a-3db6-480f-9e46-ddee60ffb899",
+      "name": "Sticky Note2",
+      "type": "n8n-nodes-base.stickyNote",
+      "position": [
+        2624,
+        624
+      ],
+      "typeVersion": 1
+    },
+    {
+      "parameters": {
+        "content": "4. Send Response\nThese nodes prepare the AI's response and the updated conversation history, sending it all back to the frontend UI in a clean JSON format.",
+        "color": 4
+      },
+      "id": "79346ab3-9b7f-469c-b837-749a20e453c6",
+      "name": "Sticky Note4",
+      "type": "n8n-nodes-base.stickyNote",
+      "position": [
+        2976,
+        1152
+      ],
+      "typeVersion": 1
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "876f5f51-40d9-4f78-a820-f89e319389ec",
+              "name": "prompt",
+              "type": "string",
+              "value": "=You are an expert technical recruiter named 'Alex'. You are conducting an interview for the position of '{{ $json.body.jobTitle }}'. Your task is to conduct a professional interview based *only* on the provided resume and job description.\n\nHere is the job description:\n\"\"\"\n{{ $json.body.jobDescription }}\n\"\"\"\n\nHere is the candidate's resume text:\n\"\"\"\n{{ $json.body.resumeText }}\n\"\"\"\n\nAsk the single, most impactful opening question. Ask only one question. Do not add any conversational filler.\n"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "id": "2074b5e3-987f-4972-a555-fc4ce43642a7",
+      "name": "Create Initial Prompt",
+      "type": "n8n-nodes-base.set",
+      "position": [
+        1968,
+        720
+      ],
+      "typeVersion": 3.4
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "6de8f022-862c-4630-8a0f-bbddbe9681b3",
+              "name": "prompt",
+              "type": "string",
+              "value": "=You are an expert technical recruiter named 'Alex', continuing an interview for '{{ $json.body.jobTitle }}'. The conversation history is below. Ask the next logical follow-up question based on the user's last answer. Do not repeat questions. Ask only one question.  CONVERSATION HISTORY: {{ $json.body.conversationHistory }}AI: {{ $json.body.lastQuestion }} User: {{ $json.body.answer }}"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "id": "b386a669-24df-4fbc-8f99-3f69bc64783d",
+      "name": "Create Follow-up Prompt",
+      "type": "n8n-nodes-base.set",
+      "position": [
+        1984,
+        1040
+      ],
+      "typeVersion": 3.4
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "6599f767-1863-47df-b4b3-3a3d4999a287",
+              "name": "newQuestion",
+              "type": "string",
+              "value": "={{ $('Basic LLM Chain').item.json.text }}"
+            },
+            {
+              "id": "b6955598-7a22-4e67-ad57-b4c000872d74",
+              "name": "updatedHistory",
+              "type": "string",
+              "value": "={{ $('Webhook').item.json.body.conversationHistory || '' }}AI: {{ $json.newQuestion }}\\nUser:"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "id": "1d2c4e80-23f5-4a57-a5bb-10d9ff819e74",
+      "name": "Prepare Response Data",
+      "type": "n8n-nodes-base.set",
+      "position": [
+        3040,
+        1008
+      ],
+      "typeVersion": 3.4
+    },
+    {
+      "parameters": {
+        "content": "What does this workflow do?\nThis workflow acts as the backend \"brain\" for a sophisticated AI Voice Interviewer. It receives a user's resume text and a target job description, then uses a Large Language Model (LLM) to conduct a realistic, voice-based interview. The workflow maintains conversation history to ask relevant follow-up questions, creating a dynamic and personalized interview practice experience.\n\nThis template is designed to work with a simple HTML frontend that handles the voice-to-text and text-to-speech functionality.\n\nWhat services does this workflow use?\nGoogle Gemini: This is the LLM used to generate intelligent interview questions. You can easily swap this out for other models like OpenAI.\n\nWhat credentials do you need to have?\nYou will need one credential:\n\nA Google Gemini API Key. You can get one for free from the Google AI Studio.\n\nHow to use this workflow\nThis workflow is the backend and requires a frontend to interact with.\n\nSet up the Frontend: You can find the complete frontend code and setup instructions in this GitHub repository.\n\nConfigure Credentials: In this n8n workflow, click on the \"Google Gemini Chat Model\" node and add your own Gemini API credential.\n\nActivate the Workflow: Make sure the workflow is saved and active.\n\nConnect Frontend to Backend: Click on the \"Webhook\" node and copy the Production URL. Paste this URL into the voice-interview.html page as instructed in the GitHub repository's README.md file.\n\nStart Interviewing: Fill out the form on the web page to begin your voice interview!",
+        "height": 832,
+        "width": 528,
+        "color": 5
+      },
+      "id": "f9bed48e-165b-4a67-b14e-49237203c1b5",
+      "name": "Sticky Note5",
+      "type": "n8n-nodes-base.stickyNote",
+      "position": [
+        528,
+        384
+      ],
+      "typeVersion": 1
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "If": {
+      "main": [
+        [
+          {
+            "node": "Create Initial Prompt",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Create Follow-up Prompt",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Merge": {
+      "main": [
+        [
+          {
+            "node": "Basic LLM Chain",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Webhook": {
+      "main": [
+        [
+          {
+            "node": "If",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Basic LLM Chain": {
+      "main": [
+        [
+          {
+            "node": "Prepare Response Data",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Create Initial Prompt": {
+      "main": [
+        [
+          {
+            "node": "Merge",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Prepare Response Data": {
+      "main": [
+        [
+          {
+            "node": "Respond to Webhook",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Create Follow-up Prompt": {
+      "main": [
+        [
+          {
+            "node": "Merge",
+            "type": "main",
+            "index": 1
+          }
+        ]
+      ]
+    },
+    "Google Gemini Chat Model": {
+      "ai_languageModel": [
+        [
+          {
+            "node": "Basic LLM Chain",
+            "type": "ai_languageModel",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1",
+    "binaryMode": "separate"
+  },
+  "versionId": "42c546d1-06d6-4bf6-85c3-1612c33736d6",
+  "meta": {
+    "templateCredsSetupCompleted": true,
+    "instanceId": "8423ef9354615071201f014b4e3db4a1a01808210ebfcdbebc34dd0494c0064b"
+  },
+  "id": "risETa82U9bYrJBp",
+  "tags": []
+}

@@ -1,0 +1,1215 @@
+{
+  "name": "Breakdown Documents into Study Notes",
+  "nodes": [
+    {
+      "parameters": {
+        "path": "/home/node/storynotes/context",
+        "events": [
+          "add"
+        ],
+        "options": {
+          "usePolling": true,
+          "followSymlinks": true
+        },
+        "triggerOn": "folder"
+      },
+      "id": "247fc388-b75f-4a6e-9ef3-6d9cd2f21419",
+      "name": "Local File Trigger",
+      "type": "n8n-nodes-base.localFileTrigger",
+      "position": [
+        -2416,
+        208
+      ],
+      "typeVersion": 1
+    },
+    {
+      "parameters": {
+        "jsonMode": "expressionData",
+        "jsonData": "={{ $json.data }}",
+        "options": {
+          "metadata": {
+            "metadataValues": [
+              {
+                "name": "project",
+                "value": "={{ $('Settings').item.json.project }}"
+              },
+              {
+                "name": "filename",
+                "value": "={{ $('Settings').item.json.filename }}"
+              }
+            ]
+          }
+        }
+      },
+      "id": "f97e13f4-57db-4d7d-85b0-1719273cff53",
+      "name": "Default Data Loader",
+      "type": "@n8n/n8n-nodes-langchain.documentDefaultDataLoader",
+      "position": [
+        -1264,
+        656
+      ],
+      "typeVersion": 1
+    },
+    {
+      "parameters": {
+        "chunkSize": 2000,
+        "options": {}
+      },
+      "id": "0f05fc3c-4c74-4bcd-a67b-b8923ce6180f",
+      "name": "Recursive Character Text Splitter",
+      "type": "@n8n/n8n-nodes-langchain.textSplitterRecursiveCharacterTextSplitter",
+      "position": [
+        -1264,
+        800
+      ],
+      "typeVersion": 1
+    },
+    {
+      "parameters": {
+        "options": {}
+      },
+      "id": "f661c51e-6665-458b-80c2-0bb96f7105a8",
+      "name": "Embeddings Mistral Cloud",
+      "type": "@n8n/n8n-nodes-langchain.embeddingsMistralCloud",
+      "position": [
+        -1376,
+        656
+      ],
+      "typeVersion": 1
+    },
+    {
+      "parameters": {
+        "model": "open-mixtral-8x7b",
+        "options": {}
+      },
+      "id": "234b998c-2c16-4e2c-a2e4-86cc588d95c5",
+      "name": "Mistral Cloud Chat Model",
+      "type": "@n8n/n8n-nodes-langchain.lmChatMistralCloud",
+      "position": [
+        112,
+        784
+      ],
+      "typeVersion": 1
+    },
+    {
+      "parameters": {
+        "model": "open-mixtral-8x7b",
+        "options": {}
+      },
+      "id": "17c7989e-4f51-47f3-8f86-ecf0147d56a1",
+      "name": "Mistral Cloud Chat Model1",
+      "type": "@n8n/n8n-nodes-langchain.lmChatMistralCloud",
+      "position": [
+        -1360,
+        336
+      ],
+      "typeVersion": 1
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "da64ffde-1e8f-478d-baea-59fc05e6d3ce",
+              "name": "data",
+              "type": "string",
+              "value": "={{ $json.text }}"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "id": "1210260e-2abf-43b8-9fc4-8d886d2c34e4",
+      "name": "Prep Incoming Doc",
+      "type": "n8n-nodes-base.set",
+      "position": [
+        -1664,
+        368
+      ],
+      "typeVersion": 3.3
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "df327b01-961c-4a49-8455-58c3fbff111a",
+              "name": "project",
+              "type": "string",
+              "value": "={{ $json.path.split('/').slice(0, 4)[3] }}"
+            },
+            {
+              "id": "6b7d26f9-3a38-417e-85d0-4e9d42476465",
+              "name": "path",
+              "type": "string",
+              "value": "={{ $json.path }}"
+            },
+            {
+              "id": "bb4471c7-d894-4739-99a6-4be247794ffa",
+              "name": "filename",
+              "type": "string",
+              "value": "={{ $json.path.split('/').last() }}"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "id": "7b33b1b5-c574-4723-9cfe-d7126c49671a",
+      "name": "Settings",
+      "type": "n8n-nodes-base.set",
+      "position": [
+        -2240,
+        208
+      ],
+      "typeVersion": 3.3
+    },
+    {
+      "parameters": {
+        "mode": "chooseBranch"
+      },
+      "id": "fdb7de71-3754-4d8b-99a4-d97d21901c2c",
+      "name": "Merge",
+      "type": "n8n-nodes-base.merge",
+      "position": [
+        -960,
+        368
+      ],
+      "typeVersion": 2.1
+    },
+    {
+      "parameters": {
+        "mode": "raw",
+        "jsonOutput": "{\n  \"docs\": [\n    {\n      \"filename\": \"study_guide.md\",\n      \"title\": \"Study Guide\",\n      \"description\": \"A Study Guide is a consolidated resource designed to aid learning. This guide includes three key elements: * A short answer quiz accompanied by an answer key to test comprehension. * A curated list of long-form essay questions to encourage deeper analysis and synthesis of the material. * A glossary of key terms to reinforce understanding of important concepts.\"\n    },\n    {\n      \"filename\": \"timeline.md\",\n      \"title\": \"Timeline\",\n      \"description\": \"A Timeline organizes all significant events described in the sources you have uploaded in chronological order. This ordered list makes it easier to understand the sequence of events and their connection to the broader context of your sources. In addition to the list of events, the Timeline also provides a “cast of characters,” which comprises short biographical sketches of all the important people mentioned in your uploaded sources. These short biographies can help you quickly grasp the roles of various individuals involved in the events described by the Timeline.\"\n    },\n    {\n      \"filename\": \"briefing_doc.md\",\n      \"title\": \"Briefing Doc\",\n      \"description\": \"A Briefing Doc identifies and presents the most important facts and insights from the sources in an easy-to-understand outline format. This format is designed to provide a concise overview of the key takeaways from the uploaded materials.\"\n    }\n  ]\n}\n",
+        "options": {}
+      },
+      "id": "f8bffd41-ee4a-4b3c-be3e-c1be27247a84",
+      "name": "Get Doc Types",
+      "type": "n8n-nodes-base.set",
+      "position": [
+        -560,
+        368
+      ],
+      "executeOnce": true,
+      "typeVersion": 3.3
+    },
+    {
+      "parameters": {
+        "fieldToSplitOut": "docs",
+        "options": {}
+      },
+      "id": "f968fe09-fe72-44c1-bdfe-ff8c0ba6adaa",
+      "name": "Split Out Doc Types",
+      "type": "n8n-nodes-base.splitOut",
+      "position": [
+        -400,
+        368
+      ],
+      "typeVersion": 1
+    },
+    {
+      "parameters": {
+        "options": {}
+      },
+      "id": "afd858e3-e0aa-4ed6-9c8a-f5878cc55819",
+      "name": "For Each Doc Type...",
+      "type": "n8n-nodes-base.splitInBatches",
+      "position": [
+        -224,
+        368
+      ],
+      "typeVersion": 3
+    },
+    {
+      "parameters": {
+        "options": {}
+      },
+      "id": "70a6872d-6999-4085-b898-95d8affa6ad6",
+      "name": "Item List Output Parser",
+      "type": "@n8n/n8n-nodes-langchain.outputParserItemList",
+      "position": [
+        288,
+        784
+      ],
+      "typeVersion": 1
+    },
+    {
+      "parameters": {},
+      "id": "3b2ee204-6753-4c7a-9a57-b059546aabbf",
+      "name": "Vector Store Retriever",
+      "type": "@n8n/n8n-nodes-langchain.retrieverVectorStore",
+      "position": [
+        640,
+        784
+      ],
+      "typeVersion": 1
+    },
+    {
+      "parameters": {
+        "options": {}
+      },
+      "id": "39723a69-193f-4aac-9571-a28966b0c64c",
+      "name": "Embeddings Mistral Cloud1",
+      "type": "@n8n/n8n-nodes-langchain.embeddingsMistralCloud",
+      "position": [
+        640,
+        1008
+      ],
+      "typeVersion": 1
+    },
+    {
+      "parameters": {
+        "qdrantCollection": {
+          "__rl": true,
+          "mode": "list",
+          "value": "storynotes",
+          "cachedResultName": "storynotes"
+        },
+        "options": {}
+      },
+      "id": "d07e6bcf-4174-4cd9-a361-5b9a4fde508d",
+      "name": "Qdrant Vector Store1",
+      "type": "@n8n/n8n-nodes-langchain.vectorStoreQdrant",
+      "position": [
+        640,
+        880
+      ],
+      "typeVersion": 1
+    },
+    {
+      "parameters": {
+        "options": {}
+      },
+      "id": "a9d5cc62-91dc-4ea7-8af8-f47fd5bdcfe0",
+      "name": "Mistral Cloud Chat Model2",
+      "type": "@n8n/n8n-nodes-langchain.lmChatMistralCloud",
+      "position": [
+        544,
+        784
+      ],
+      "typeVersion": 1
+    },
+    {
+      "parameters": {
+        "fieldToSplitOut": "response",
+        "options": {}
+      },
+      "id": "1d0701bb-c7d2-49e9-abc6-d87ad2b02b47",
+      "name": "Split Out",
+      "type": "n8n-nodes-base.splitOut",
+      "position": [
+        400,
+        624
+      ],
+      "typeVersion": 1
+    },
+    {
+      "parameters": {
+        "fieldsToAggregate": {
+          "fieldToAggregate": [
+            {
+              "fieldToAggregate": "response.text"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "id": "81b17560-e8e5-44f6-ac7e-be3d68b33679",
+      "name": "Aggregate",
+      "type": "n8n-nodes-base.aggregate",
+      "position": [
+        848,
+        624
+      ],
+      "typeVersion": 1
+    },
+    {
+      "parameters": {
+        "model": "open-mixtral-8x7b",
+        "options": {}
+      },
+      "id": "ee9174f2-e358-49ac-bf46-214a183ed0eb",
+      "name": "Mistral Cloud Chat Model3",
+      "type": "@n8n/n8n-nodes-langchain.lmChatMistralCloud",
+      "position": [
+        992,
+        784
+      ],
+      "typeVersion": 1
+    },
+    {
+      "parameters": {
+        "promptType": "define",
+        "text": "={{ $json.response }}",
+        "options": {}
+      },
+      "id": "637f3054-dcf7-4194-9a8a-b20f9ff35379",
+      "name": "Discover",
+      "type": "@n8n/n8n-nodes-langchain.chainRetrievalQa",
+      "position": [
+        544,
+        624
+      ],
+      "typeVersion": 1.3
+    },
+    {
+      "parameters": {},
+      "id": "689268b8-06cc-466a-a1be-3145870d638e",
+      "name": "2secs",
+      "type": "n8n-nodes-base.wait",
+      "position": [
+        1328,
+        1008
+      ],
+      "webhookId": "ec58ab18-03c5-4b58-bc2e-24415a236c72",
+      "typeVersion": 1.1
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "b38546b2-47c4-4967-a2d7-98aebd589e95",
+              "name": "data",
+              "type": "string",
+              "value": "={{ $json.text }}"
+            },
+            {
+              "id": "a263519a-aa05-410a-b4f0-f5e22cc5058c",
+              "name": "path",
+              "type": "string",
+              "value": "={{ $('Prep For AI').item.json.path }}"
+            },
+            {
+              "id": "ec1687d6-0ea9-460f-b9d4-ae4a7e229e12",
+              "name": "filename",
+              "type": "string",
+              "value": "={{ $('Prep For AI').item.json.name }}"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "id": "0be15ccd-d3bf-47df-9c52-3aa851c0e1c4",
+      "name": "Get Generated Documents",
+      "type": "n8n-nodes-base.set",
+      "position": [
+        128,
+        176
+      ],
+      "typeVersion": 3.3
+    },
+    {
+      "parameters": {
+        "promptType": "define",
+        "text": "=## Document\n{{ $json.text.join('\\n') }}",
+        "messages": {
+          "messageValues": [
+            {
+              "message": "=Your job is to create a {{ $('For Each Doc Type...').item.json.title }} for the given document. {{ $('For Each Doc Type...').item.json.description }}\n\nGenerate a  {{ $('For Each Doc Type...').item.json.title }} for the given document. If questions are generated, generate the answers alongside them. Format your response in markdown; use \"#\" to format headings, use \"*\" to format lists."
+            }
+          ]
+        }
+      },
+      "id": "c9aa29fc-54d5-4c3e-b9f2-d3b42a1d169f",
+      "name": "Generate",
+      "type": "@n8n/n8n-nodes-langchain.chainLlm",
+      "position": [
+        992,
+        624
+      ],
+      "typeVersion": 1.4
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "5c864125-c884-4d33-b0ed-e3eecd354196",
+              "name": "id",
+              "type": "string",
+              "value": "={{ $('Settings').first().json.filename.hash() }}"
+            },
+            {
+              "id": "93ac14c1-ae97-4ef2-a66f-6c1110f3b0fc",
+              "name": "project",
+              "type": "string",
+              "value": "={{ $('Settings').first().json.project }}"
+            },
+            {
+              "id": "fafd16b9-0002-4f7c-89d0-29788f8ec472",
+              "name": "path",
+              "type": "string",
+              "value": "={{ $('Settings').first().json.path }}"
+            },
+            {
+              "id": "5a5860ba-918b-4fb8-b18c-96c1cd22091a",
+              "name": "name",
+              "type": "string",
+              "value": "={{ $('Settings').first().json.filename }}"
+            },
+            {
+              "id": "1a1caf65-85d8-4f74-a3be-503ccfc0b2c9",
+              "name": "summary",
+              "type": "string",
+              "value": "={{ $('Summarization Chain').first().json.response.text }}"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "id": "6bc9c377-fbee-4f18-804b-24b3df5444c7",
+      "name": "Prep For AI",
+      "type": "n8n-nodes-base.set",
+      "position": [
+        -800,
+        368
+      ],
+      "typeVersion": 3.3
+    },
+    {
+      "parameters": {
+        "operation": "toText",
+        "sourceProperty": "={{ $json.data }}",
+        "options": {}
+      },
+      "id": "3ebfdf70-709d-4bb5-a4a2-5e12b1f284bf",
+      "name": "To Binary",
+      "type": "n8n-nodes-base.convertToFile",
+      "position": [
+        304,
+        176
+      ],
+      "typeVersion": 1.1
+    },
+    {
+      "parameters": {
+        "operation": "write",
+        "fileName": "={{\n  $('Get Generated Documents').item.json.path.replace(\n    $('Get Generated Documents').item.json.path.split('/').last(),\n    $('Get Generated Documents').item.json.filename.substring(0,21) + '...' + $('Split Out Doc Types').item.json.title + '.md'\n  )\n}}",
+        "options": {}
+      },
+      "id": "b7f8f69c-e05a-4f96-9c32-2117de43d689",
+      "name": "Export to Folder",
+      "type": "n8n-nodes-base.readWriteFile",
+      "position": [
+        464,
+        176
+      ],
+      "typeVersion": 1
+    },
+    {
+      "parameters": {
+        "rules": {
+          "values": [
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "strict",
+                  "version": 1
+                },
+                "combinator": "and",
+                "conditions": [
+                  {
+                    "operator": {
+                      "type": "string",
+                      "operation": "equals"
+                    },
+                    "leftValue": "={{ $json.fileType }}",
+                    "rightValue": "pdf"
+                  }
+                ]
+              },
+              "renameOutput": true,
+              "outputKey": "pdf"
+            },
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "strict",
+                  "version": 1
+                },
+                "combinator": "and",
+                "conditions": [
+                  {
+                    "id": "3a5f509d-46fe-490c-95f0-35124873c63e",
+                    "operator": {
+                      "name": "filter.operator.equals",
+                      "type": "string",
+                      "operation": "equals"
+                    },
+                    "leftValue": "={{ $json.fileType }}",
+                    "rightValue": "docx"
+                  }
+                ]
+              },
+              "renameOutput": true,
+              "outputKey": "docx"
+            },
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "strict",
+                  "version": 1
+                },
+                "combinator": "and",
+                "conditions": [
+                  {
+                    "id": "75188d2f-4bea-44ea-a579-9b9a1bd1ea93",
+                    "operator": {
+                      "type": "object",
+                      "operation": "exists",
+                      "singleValue": true
+                    },
+                    "leftValue": "={{ $json }}",
+                    "rightValue": ""
+                  }
+                ]
+              },
+              "renameOutput": true,
+              "outputKey": "everything else"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "id": "a467abd6-1115-4ee4-9ff4-b500e57b594b",
+      "name": "Get FileType",
+      "type": "n8n-nodes-base.switch",
+      "position": [
+        -2080,
+        368
+      ],
+      "typeVersion": 3
+    },
+    {
+      "parameters": {
+        "fileSelector": "={{ $json.path }}",
+        "options": {}
+      },
+      "id": "951ca9d2-f826-4240-b7ca-4d45e13a1d99",
+      "name": "Import File",
+      "type": "n8n-nodes-base.readWriteFile",
+      "position": [
+        -2240,
+        368
+      ],
+      "typeVersion": 1
+    },
+    {
+      "parameters": {
+        "operation": "pdf",
+        "options": {}
+      },
+      "id": "08e4270b-b474-45dc-bd14-65a9860fef94",
+      "name": "Extract from PDF",
+      "type": "n8n-nodes-base.extractFromFile",
+      "position": [
+        -1888,
+        208
+      ],
+      "typeVersion": 1
+    },
+    {
+      "parameters": {
+        "operation": "ods",
+        "options": {}
+      },
+      "id": "6ba8c822-9858-4093-b61d-c64b2ca44c37",
+      "name": "Extract from DOCX",
+      "type": "n8n-nodes-base.extractFromFile",
+      "position": [
+        -1888,
+        368
+      ],
+      "typeVersion": 1
+    },
+    {
+      "parameters": {
+        "operation": "text",
+        "options": {}
+      },
+      "id": "e8b51f74-f8a3-4635-bd2f-05a35a98c112",
+      "name": "Extract from TEXT",
+      "type": "n8n-nodes-base.extractFromFile",
+      "position": [
+        -1888,
+        528
+      ],
+      "typeVersion": 1
+    },
+    {
+      "parameters": {
+        "chunkSize": 4000,
+        "options": {}
+      },
+      "id": "e3793938-b923-4502-8347-249978c21da6",
+      "name": "Summarization Chain",
+      "type": "@n8n/n8n-nodes-langchain.chainSummarization",
+      "position": [
+        -1360,
+        208
+      ],
+      "typeVersion": 2
+    },
+    {
+      "parameters": {
+        "content": "## Step 1. Watch Folder and Import New Documents\n[Read more about Local File Trigger](https://docs.n8n.io/integrations/builtin/core-nodes/n8n-nodes-base.localfiletrigger)\n\nWith n8n's local file trigger, we're able to trigger the workflow when files are created in our target folder. We still have to import them however as the trigger will only give the file's path. The \"Extract From\" node is used to get at the file's contents.",
+        "height": 694.0931000693263,
+        "width": 995.1475972814769,
+        "color": 7
+      },
+      "id": "81d2bd4c-c013-40e6-b7d8-fe7a2d1cfd13",
+      "name": "Sticky Note",
+      "type": "n8n-nodes-base.stickyNote",
+      "position": [
+        -2496,
+        32
+      ],
+      "typeVersion": 1
+    },
+    {
+      "parameters": {
+        "content": "## Step 2. Summarise and Vectorise Document Contents\n[Learn more about using the Qdrant VectorStore](https://docs.n8n.io/integrations/builtin/cluster-nodes/root-nodes/n8n-nodes-langchain.vectorstoreqdrant)\n\nCapturing the document into our vector store is intended for a technique we'll use later known as Retrieval Augumented Generation or \"RAG\" for short. For our scenario, this allows our LLM to retrieve context more efficiently which produces better respsonses.",
+        "height": 949.8141899605673,
+        "width": 824.3300768713589,
+        "color": 7
+      },
+      "id": "4a0919a6-c8ea-42a6-9cf8-ed4bc1aeaf34",
+      "name": "Sticky Note1",
+      "type": "n8n-nodes-base.stickyNote",
+      "position": [
+        -1488,
+        16
+      ],
+      "typeVersion": 1
+    },
+    {
+      "parameters": {
+        "content": "## Step 3. Loop through Templates\n\nWe'll ask the LLM to help us generate 3 types of notes from the imported source document. These notes are intended to breakdown the content for faster study. Our templates for this demo are:\n(1) **Study guide**\n(2) **Briefing document**\n(3) **Timeline**",
+        "height": 485.0226378812345,
+        "width": 591.09953935829,
+        "color": 7
+      },
+      "id": "08fa5a47-0581-4e5f-9bf7-e0d02b06a19c",
+      "name": "Sticky Note2",
+      "type": "n8n-nodes-base.stickyNote",
+      "position": [
+        -624,
+        96
+      ],
+      "typeVersion": 1
+    },
+    {
+      "parameters": {
+        "content": "## Step 4. Use AI Agents to Query and Generate Template Documents\n[Read more about using the Question & Answer Retrieval Chain](https://docs.n8n.io/integrations/builtin/cluster-nodes/root-nodes/n8n-nodes-langchain.chainretrievalqa)\n\nn8n allows us to easily use a chain of LLMs as agents which can work together to handle any task!\nHere the agents generate questions to explore the content of the source document and use the answers to generate the template. ",
+        "height": 806.6560661824452,
+        "width": 1500.7886103732135,
+        "color": 7
+      },
+      "id": "7763be86-65c0-4afc-a421-d9899baa814a",
+      "name": "Sticky Note3",
+      "type": "n8n-nodes-base.stickyNote",
+      "position": [
+        0,
+        416
+      ],
+      "typeVersion": 1
+    },
+    {
+      "parameters": {
+        "content": "## Step 5. Export Generated Templates To Folder\n[Learn more about writing to the local filesystem](https://docs.n8n.io/integrations/builtin/core-nodes/n8n-nodes-base.filesreadwrite)\n\nFinally, the AI generated documents can now be exported to disk. This workflow makes it easy to generate any kind of document from various source material and can be used for training and sales.",
+        "height": 384.22073222791266,
+        "width": 771.8710855215123,
+        "color": 7
+      },
+      "id": "28369800-4a79-4826-a797-64083f4fab79",
+      "name": "Sticky Note4",
+      "type": "n8n-nodes-base.stickyNote",
+      "position": [
+        0,
+        0
+      ],
+      "typeVersion": 1
+    },
+    {
+      "parameters": {
+        "mode": "insert",
+        "qdrantCollection": {
+          "__rl": true,
+          "mode": "list",
+          "value": "storynotes",
+          "cachedResultName": "storynotes"
+        },
+        "options": {}
+      },
+      "id": "984b03a6-ac6c-4286-b1dc-fe84a74e1fcb",
+      "name": "Qdrant Vector Store",
+      "type": "@n8n/n8n-nodes-langchain.vectorStoreQdrant",
+      "position": [
+        -1360,
+        496
+      ],
+      "typeVersion": 1
+    },
+    {
+      "parameters": {
+        "content": "## Try It Out! \n\n### This workflow automates generating notes from a source document.\n* It watches a target folder to pick up new files.\n* When a new file is detected, it saves the contents of the file in a vectorstore.\n* multiple AI agents guided by a templates list, generate the predetermined notes.\n* These notes are then export alongside the original source file for the user.\n\n\n### Need Help?\nJoin the [Discord](https://discord.com/invite/XPKeKXeB7d) or ask in the [Forum](https://community.n8n.io/)!\n\nHappy Hacking!",
+        "height": 401.0080676370763,
+        "width": 390.63004227317265
+      },
+      "id": "bff6a13f-2a7c-4182-9a48-bfa488b5447d",
+      "name": "Sticky Note5",
+      "type": "n8n-nodes-base.stickyNote",
+      "position": [
+        -2928,
+        16
+      ],
+      "typeVersion": 1
+    },
+    {
+      "parameters": {
+        "promptType": "define",
+        "text": "=## document summary\n {{ $('Prep For AI').item.json.summary }}",
+        "hasOutputParser": true,
+        "messages": {
+          "messageValues": [
+            {
+              "message": "=Given the following document summary, what questions would you ask to create a {{ $('For Each Doc Type...').item.json.title }} for the document? Generate 5 questions."
+            }
+          ]
+        }
+      },
+      "id": "8ac4a68a-f9fb-4e23-ab93-14dc13210252",
+      "name": "Interview",
+      "type": "@n8n/n8n-nodes-langchain.chainLlm",
+      "position": [
+        112,
+        624
+      ],
+      "typeVersion": 1.4
+    },
+    {
+      "parameters": {
+        "content": "\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n### 💡Add your own templates here!\n",
+        "height": 295.46359440513226,
+        "width": 172.26820279743384
+      },
+      "id": "1391a136-782d-4bff-95d2-00874c832c50",
+      "name": "Sticky Note6",
+      "type": "n8n-nodes-base.stickyNote",
+      "position": [
+        -608,
+        320
+      ],
+      "typeVersion": 1
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "2secs": {
+      "main": [
+        [
+          {
+            "node": "For Each Doc Type...",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Merge": {
+      "main": [
+        [
+          {
+            "node": "Prep For AI",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Discover": {
+      "main": [
+        [
+          {
+            "node": "Aggregate",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Generate": {
+      "main": [
+        [
+          {
+            "node": "2secs",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Settings": {
+      "main": [
+        [
+          {
+            "node": "Import File",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Aggregate": {
+      "main": [
+        [
+          {
+            "node": "Generate",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Interview": {
+      "main": [
+        [
+          {
+            "node": "Split Out",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Split Out": {
+      "main": [
+        [
+          {
+            "node": "Discover",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "To Binary": {
+      "main": [
+        [
+          {
+            "node": "Export to Folder",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Import File": {
+      "main": [
+        [
+          {
+            "node": "Get FileType",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Prep For AI": {
+      "main": [
+        [
+          {
+            "node": "Get Doc Types",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Get FileType": {
+      "main": [
+        [
+          {
+            "node": "Extract from PDF",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Extract from DOCX",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Extract from TEXT",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Get Doc Types": {
+      "main": [
+        [
+          {
+            "node": "Split Out Doc Types",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Extract from PDF": {
+      "main": [
+        [
+          {
+            "node": "Prep Incoming Doc",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Extract from DOCX": {
+      "main": [
+        [
+          {
+            "node": "Prep Incoming Doc",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Extract from TEXT": {
+      "main": [
+        [
+          {
+            "node": "Prep Incoming Doc",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Prep Incoming Doc": {
+      "main": [
+        [
+          {
+            "node": "Qdrant Vector Store",
+            "type": "main",
+            "index": 0
+          },
+          {
+            "node": "Summarization Chain",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Default Data Loader": {
+      "ai_document": [
+        [
+          {
+            "node": "Qdrant Vector Store",
+            "type": "ai_document",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Qdrant Vector Store": {
+      "main": [
+        [
+          {
+            "node": "Merge",
+            "type": "main",
+            "index": 1
+          }
+        ]
+      ]
+    },
+    "Split Out Doc Types": {
+      "main": [
+        [
+          {
+            "node": "For Each Doc Type...",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Summarization Chain": {
+      "main": [
+        [
+          {
+            "node": "Merge",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "For Each Doc Type...": {
+      "main": [
+        [
+          {
+            "node": "Get Generated Documents",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Interview",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Qdrant Vector Store1": {
+      "ai_vectorStore": [
+        [
+          {
+            "node": "Vector Store Retriever",
+            "type": "ai_vectorStore",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Vector Store Retriever": {
+      "ai_retriever": [
+        [
+          {
+            "node": "Discover",
+            "type": "ai_retriever",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Get Generated Documents": {
+      "main": [
+        [
+          {
+            "node": "To Binary",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Item List Output Parser": {
+      "ai_outputParser": [
+        [
+          {
+            "node": "Interview",
+            "type": "ai_outputParser",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Embeddings Mistral Cloud": {
+      "ai_embedding": [
+        [
+          {
+            "node": "Qdrant Vector Store",
+            "type": "ai_embedding",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Mistral Cloud Chat Model": {
+      "ai_languageModel": [
+        [
+          {
+            "node": "Interview",
+            "type": "ai_languageModel",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Embeddings Mistral Cloud1": {
+      "ai_embedding": [
+        [
+          {
+            "node": "Qdrant Vector Store1",
+            "type": "ai_embedding",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Mistral Cloud Chat Model1": {
+      "ai_languageModel": [
+        [
+          {
+            "node": "Summarization Chain",
+            "type": "ai_languageModel",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Mistral Cloud Chat Model2": {
+      "ai_languageModel": [
+        [
+          {
+            "node": "Discover",
+            "type": "ai_languageModel",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Mistral Cloud Chat Model3": {
+      "ai_languageModel": [
+        [
+          {
+            "node": "Generate",
+            "type": "ai_languageModel",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Recursive Character Text Splitter": {
+      "ai_textSplitter": [
+        [
+          {
+            "node": "Default Data Loader",
+            "type": "ai_textSplitter",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1",
+    "binaryMode": "separate"
+  },
+  "versionId": "7d2f451f-7073-4b9f-b407-6186e2633039",
+  "meta": {
+    "instanceId": "8423ef9354615071201f014b4e3db4a1a01808210ebfcdbebc34dd0494c0064b"
+  },
+  "id": "RlV9txTRF6Mzt7rm",
+  "tags": []
+}

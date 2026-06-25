@@ -1,0 +1,156 @@
+{
+  "name": "Personalized Diet Plan Creator from Medical History",
+  "nodes": [
+    {
+      "parameters": {
+        "options": {}
+      },
+      "id": "874b5840-7e2a-4675-9617-b4d326ba6b47",
+      "name": "Receive Health Report Email",
+      "type": "n8n-nodes-base.emailReadImap",
+      "position": [
+        128,
+        368
+      ],
+      "typeVersion": 2
+    },
+    {
+      "parameters": {
+        "messages": {
+          "messageValues": [
+            {
+              "message": "=Analyze the following health details or lab report data and generate a personalized diet plan tailored to the user's medical history, dietary restrictions, and nutritional needs:\\n\\n{{json.content}}\\n\\nProvide a detailed diet plan including daily meal suggestions, portion sizes, and nutritional goals."
+            }
+          ]
+        },
+        "batching": {}
+      },
+      "id": "bd486f06-5067-4158-996e-9cbb906995f7",
+      "name": "Process Report with AI Nutrition Engine",
+      "type": "@n8n/n8n-nodes-langchain.chainLlm",
+      "position": [
+        352,
+        368
+      ],
+      "typeVersion": 1.7
+    },
+    {
+      "parameters": {
+        "options": {}
+      },
+      "id": "d8211807-568b-4ebe-bf82-3fff281ff0d8",
+      "name": "AI Nutrition Model",
+      "type": "@n8n/n8n-nodes-langchain.lmOllama",
+      "position": [
+        432,
+        592
+      ],
+      "typeVersion": 1
+    },
+    {
+      "parameters": {},
+      "id": "d695c665-d3df-4cb8-a66a-c6054c8fae22",
+      "name": "Wait Before Sending Plan ",
+      "type": "n8n-nodes-base.wait",
+      "position": [
+        720,
+        368
+      ],
+      "webhookId": "e7d9de4a-ff91-4b46-98eb-781ec764e324",
+      "typeVersion": 1.1
+    },
+    {
+      "parameters": {
+        "fromEmail": "user@example.com",
+        "toEmail": "{{$node['Webhook'].json['userEmail']}}",
+        "subject": "Your Personalized Diet Plan",
+        "text": "Dear User,\n\nAttached is your personalized diet plan based on your health details.\n\nBest regards,\nYour Nutrition Team",
+        "attachments": "{{$node['Generate PDF'].json['filePath']}}",
+        "options": {}
+      },
+      "id": "93504730-700d-4478-bd31-f385a5c52d42",
+      "name": "Send Personalized Diet Plan ",
+      "type": "n8n-nodes-base.emailSend",
+      "position": [
+        944,
+        368
+      ],
+      "typeVersion": 1,
+      "notes": "Sends the PDF diet plan to the user via email"
+    },
+    {
+      "parameters": {
+        "content": "## Node Details\n- **Email Trigger**: Triggers the workflow when a new email with health data or lab reports is received via IMAP.\n- **Extract Health Data**: Extracts key health metrics (e.g., cholesterol, glucose) from the email attachment or body.\n- **Send to AI Model**: Sends health data to an AI model (e.g., Ollama) for diet plan generation.\n- **Generate Diet Plan**: Processes AI output to create a personalized diet plan.\n- **Prepare Email Content**: Formats the diet plan into an email-friendly structure.\n- **Send Diet Plan Email**: Sends the diet plan to the user’s email via SMTP.\n",
+        "height": 240,
+        "width": 820,
+        "color": 6
+      },
+      "id": "42eb00f6-3467-44a5-a5a6-46ea7729f900",
+      "name": "Sticky Note",
+      "type": "n8n-nodes-base.stickyNote",
+      "position": [
+        0,
+        0
+      ],
+      "typeVersion": 1
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "AI Nutrition Model": {
+      "ai_languageModel": [
+        [
+          {
+            "node": "Process Report with AI Nutrition Engine",
+            "type": "ai_languageModel",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Wait Before Sending Plan ": {
+      "main": [
+        [
+          {
+            "node": "Send Personalized Diet Plan ",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Receive Health Report Email": {
+      "main": [
+        [
+          {
+            "node": "Process Report with AI Nutrition Engine",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Process Report with AI Nutrition Engine": {
+      "main": [
+        [
+          {
+            "node": "Wait Before Sending Plan ",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1",
+    "binaryMode": "separate"
+  },
+  "versionId": "6d6b0cd5-818b-4b58-bbfe-706ef7d5d42a",
+  "meta": {
+    "instanceId": "8423ef9354615071201f014b4e3db4a1a01808210ebfcdbebc34dd0494c0064b"
+  },
+  "id": "WTeHk3pyY3pVnJ41",
+  "tags": []
+}

@@ -1,0 +1,401 @@
+{
+  "name": "Real-Time Stock Monitor with Smart Alerts",
+  "nodes": [
+    {
+      "parameters": {},
+      "id": "cfab20d8-aa16-4ebf-bb2c-f51edcb13830",
+      "name": "Market Hours Trigger",
+      "type": "n8n-nodes-base.cron",
+      "position": [
+        -592,
+        768
+      ],
+      "typeVersion": 1
+    },
+    {
+      "parameters": {
+        "authentication": "serviceAccount",
+        "documentId": {
+          "__rl": true,
+          "mode": "id",
+          "value": "=YOUR_GOOGLE_SHEET_ID_HERE"
+        },
+        "sheetName": {
+          "__rl": true,
+          "mode": "id",
+          "value": "=YOUR_GOOGLE_SHEET_ID_HERE"
+        },
+        "options": {}
+      },
+      "id": "acd29d32-15af-4438-9ce0-34d860037583",
+      "name": "Read Stock Watchlist",
+      "type": "n8n-nodes-base.googleSheets",
+      "position": [
+        -368,
+        768
+      ],
+      "typeVersion": 4
+    },
+    {
+      "parameters": {
+        "jsCode": "const items = [];\nconst inputData = $input.all();\n\nfor (let i = 0; i < inputData.length; i++) {\n  const row = inputData[i].json;\n\n  // Validate required fields\n  if (row.symbol && row.upper_limit && row.lower_limit) {\n    items.push({\n      json: {\n        symbol: row.symbol,\n        upper_limit: parseFloat(row.upper_limit),\n        lower_limit: parseFloat(row.lower_limit),\n        direction: row.direction || 'both',\n        cooldown_minutes: parseInt(row.cooldown_minutes) || 15,\n        last_alert_price: parseFloat(row.last_alert_price) || 0,\n        last_alert_time: row.last_alert_time || ''\n      }\n    });\n  }\n}\n\nreturn items;\n"
+      },
+      "id": "463db1be-f732-4a3b-a6d1-04b34ea04172",
+      "name": "Parse Watchlist Data",
+      "type": "n8n-nodes-base.code",
+      "position": [
+        -144,
+        768
+      ],
+      "typeVersion": 2,
+      "alwaysOutputData": true
+    },
+    {
+      "parameters": {
+        "url": "=https://api.twelvedata.com/time_series?symbol={{ $json.symbol }}&interval={{ $json.cooldown_minutes }}min&apikey=your_api_key_add_here",
+        "options": {
+          "response": {
+            "response": {
+              "neverError": true
+            }
+          }
+        }
+      },
+      "id": "364cc550-0c65-40ce-a5e3-ed46ca9c4093",
+      "name": "Fetch Live Stock Price",
+      "type": "n8n-nodes-base.httpRequest",
+      "position": [
+        80,
+        768
+      ],
+      "typeVersion": 4.1
+    },
+    {
+      "parameters": {
+        "jsCode": "const watchlist = $('Parse Watchlist Data').first().json;\n\nconst symbol = watchlist.symbol;\nconst upperLimit = parseFloat(watchlist.upper_limit);\nconst lowerLimit = parseFloat(watchlist.lower_limit);\n\nconst values = $input.first().json.values;\n\nlet alerts = [];\n\nfor (let i = 0; i < Math.min(20, values.length); i++) {\n  const datetime = values[i].datetime;\n  const closePrice = parseFloat(values[i].close);\n\n  if (closePrice >= upperLimit) {\n    alerts.push({\n      symbol: symbol,\n      status: 'UP',\n      price: closePrice,\n      limit: upperLimit,\n      datetime: datetime,\n      message: `${datetime} - ${symbol} crossed UP limit. Current Price: ${closePrice}`\n    });\n  } else if (closePrice <= lowerLimit) {\n    alerts.push({\n      symbol: symbol,\n      status: 'DOWN',\n      price: closePrice,\n      limit: lowerLimit,\n      datetime: datetime,\n      message: `${datetime} - ${symbol} crossed DOWN limit. Current Price: ${closePrice}`\n    });\n  }\n}\n\nreturn alerts.length ? alerts.map(alert => ({ json: alert })) : [{ json: { message: 'No alerts' } }];\n"
+      },
+      "id": "2292d946-bd76-4331-a9fe-d59c6ef6ca34",
+      "name": "Smart Alert Logic",
+      "type": "n8n-nodes-base.code",
+      "position": [
+        304,
+        768
+      ],
+      "typeVersion": 2
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 1
+          },
+          "combinator": "and",
+          "conditions": [
+            {
+              "id": "8e7f6d5c-4b3a-2910-8765-fedcba098765",
+              "operator": {
+                "type": "string",
+                "operation": "notEmpty"
+              },
+              "leftValue": "={{ $json.alertMessage }}",
+              "rightValue": ""
+            }
+          ]
+        },
+        "options": {}
+      },
+      "id": "2f9dfbd1-f04f-401b-a18d-28de2bf68736",
+      "name": "Check Alert Conditions",
+      "type": "n8n-nodes-base.if",
+      "position": [
+        528,
+        768
+      ],
+      "typeVersion": 2,
+      "alwaysOutputData": true
+    },
+    {
+      "parameters": {
+        "fromEmail": "user@example.com",
+        "toEmail": "user@example.com",
+        "subject": "=🚨 Stock Alert: {{ $('Smart Alert Logic').item.json.message }}",
+        "emailFormat": "text",
+        "text": "=🚨 Stock Alert: {{ $('Smart Alert Logic').item.json.message }}",
+        "options": {}
+      },
+      "id": "586ef3aa-583e-4b3f-a801-78ed5591611f",
+      "name": "Send Email Alert",
+      "type": "n8n-nodes-base.emailSend",
+      "position": [
+        752,
+        576
+      ],
+      "webhookId": "afa5fdce-820a-4c51-bde5-6fd1b2970351",
+      "typeVersion": 2.1
+    },
+    {
+      "parameters": {
+        "chatId": "YOUR_TELEGRAM_CHAT_ID",
+        "text": "={{ $json.alert_message }}",
+        "additionalFields": {
+          "parse_mode": "HTML"
+        }
+      },
+      "id": "5dba0b6b-77a3-4498-bfe6-de8096da122a",
+      "name": "Send Telegram Alert",
+      "type": "n8n-nodes-base.telegram",
+      "position": [
+        752,
+        960
+      ],
+      "webhookId": "921c67ea-1155-4f10-86fb-a568d98a88a5",
+      "typeVersion": 1
+    },
+    {
+      "parameters": {
+        "authentication": "serviceAccount",
+        "operation": "update",
+        "documentId": "YOUR_GOOGLE_SHEET_ID_HERE",
+        "sheetName": "Sheet1",
+        "columns": {
+          "value": {},
+          "schema": [],
+          "mappingMode": "autoMapInputData",
+          "matchingColumns": [],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": false
+        },
+        "options": {}
+      },
+      "id": "3c39752f-760a-4c5d-be92-63baf6836092",
+      "name": "Update Alert History",
+      "type": "n8n-nodes-base.googleSheets",
+      "position": [
+        752,
+        768
+      ],
+      "typeVersion": 4
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 1
+          },
+          "combinator": "and",
+          "conditions": [
+            {
+              "id": "success-condition",
+              "operator": {
+                "type": "string",
+                "operation": "notEmpty"
+              },
+              "leftValue": "={{ $json.symbol }}",
+              "rightValue": ""
+            }
+          ]
+        },
+        "options": {}
+      },
+      "id": "846fce64-2bdd-4f20-8f1d-a44e7377cf30",
+      "name": "Alert Status Check",
+      "type": "n8n-nodes-base.if",
+      "position": [
+        976,
+        768
+      ],
+      "typeVersion": 2,
+      "alwaysOutputData": true
+    },
+    {
+      "parameters": {
+        "fromEmail": "user@example.com",
+        "toEmail": "user@example.com",
+        "subject": "✅ Stock Monitor: Alert Sent Successfully",
+        "options": {}
+      },
+      "id": "ed7cd77d-0c3b-4e06-a026-c7533f504bdc",
+      "name": "Success Notification",
+      "type": "n8n-nodes-base.emailSend",
+      "position": [
+        1200,
+        672
+      ],
+      "webhookId": "59f9f4e5-730a-4d15-99d3-0aa6d8128aa5",
+      "typeVersion": 2.1
+    },
+    {
+      "parameters": {
+        "fromEmail": "user@example.com",
+        "toEmail": "user@example.com",
+        "subject": "❌ Stock Monitor: Alert Failed",
+        "options": {}
+      },
+      "id": "896106bf-57c3-446d-8dbb-e4e1355a6ecd",
+      "name": "Error Notification",
+      "type": "n8n-nodes-base.emailSend",
+      "position": [
+        1200,
+        864
+      ],
+      "webhookId": "31a88e41-fb2a-4280-bbf9-9cd58607d94f",
+      "typeVersion": 2.1
+    },
+    {
+      "parameters": {
+        "content": "## 📈 Real-Time Stock Price Monitor & Smart Alerts\n### Monitor Indian (NSE/BSE) and US stock markets with intelligent price alerts, cooldown periods, and multi-channel notifications (Email + Telegram). Automatically tracks price movements and sends alerts when stocks cross predefined upper/lower limits.\n### Perfect for day traders, investors, and portfolio managers who need instant notifications for price breakouts and breakdowns.\n\n\n\n\n## Google Sheets Setup:\n### Create a Google Sheet with these columns (in exact order):\n\nA: symbol (e.g., TCS, AAPL, RELIANCE.BSE)\nB: upper_limit (e.g., 4000)\nC: lower_limit (e.g., 3600)\nD: direction (both/above/below)\nE: cooldown_minutes (e.g., 15)\nF: last_alert_price (auto-updated)\nG: last_alert_time (auto-updated)",
+        "height": 480,
+        "width": 800
+      },
+      "id": "c35a2126-2e6e-47a9-a7de-d01c1b66a7f5",
+      "name": "Sticky Note",
+      "type": "n8n-nodes-base.stickyNote",
+      "position": [
+        -192,
+        48
+      ],
+      "typeVersion": 1
+    },
+    {
+      "parameters": {
+        "content": "## 🔧 How It Works\n\n**📊 Market Hours Trigger** - Runs every 2 minutes during market hours\n**📋 Read Stock Watchlist** - Fetches your stock list from Google Sheets\n**🔍 Parse Watchlist Data** - Processes stock symbols and alert parameters\n**💰 Fetch Live Stock Price** - Gets real-time prices from Twelve Data API\n**🧠 Smart Alert Logic** - Intelligent price checking with cooldown periods\n**⚡ Check Alert Conditions** - Validates if alerts should be triggered\n**📧 Send Email Alert** - Sends detailed email notifications\n**📱 Send Telegram Alert** - Instant mobile notifications\n**📝 Update Alert History** - Records alert timestamps in Google Sheets\n**✅ Alert Status Check** - Monitors workflow success/failure\n**🔔 Success/Error Notifications** - Admin notifications for monitoring\n\n### 🎯 Key Features:\n- **Smart Cooldown**: Prevents alert spam\n- **Multi-Market**: Supports Indian & US stocks\n- **Dual Alerts**: Email + Telegram notifications\n- **Auto-Update**: Tracks last alert times\n- **Error Handling**: Built-in failure notifications",
+        "height": 480,
+        "width": 640,
+        "color": 4
+      },
+      "id": "fb82eb63-8907-42a0-a018-71335fe89bb2",
+      "name": "Sticky Note1",
+      "type": "n8n-nodes-base.stickyNote",
+      "position": [
+        -976,
+        64
+      ],
+      "typeVersion": 1
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "Smart Alert Logic": {
+      "main": [
+        [
+          {
+            "node": "Check Alert Conditions",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Alert Status Check": {
+      "main": [
+        [
+          {
+            "node": "Success Notification",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Error Notification",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Market Hours Trigger": {
+      "main": [
+        [
+          {
+            "node": "Read Stock Watchlist",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Parse Watchlist Data": {
+      "main": [
+        [
+          {
+            "node": "Fetch Live Stock Price",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Read Stock Watchlist": {
+      "main": [
+        [
+          {
+            "node": "Parse Watchlist Data",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Update Alert History": {
+      "main": [
+        [
+          {
+            "node": "Alert Status Check",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Check Alert Conditions": {
+      "main": [
+        [
+          {
+            "node": "Send Email Alert",
+            "type": "main",
+            "index": 0
+          },
+          {
+            "node": "Send Telegram Alert",
+            "type": "main",
+            "index": 0
+          },
+          {
+            "node": "Update Alert History",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Fetch Live Stock Price": {
+      "main": [
+        [
+          {
+            "node": "Smart Alert Logic",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1",
+    "binaryMode": "separate"
+  },
+  "versionId": "092269d5-3225-401a-8a81-af5c21fe41b8",
+  "meta": {
+    "instanceId": "8423ef9354615071201f014b4e3db4a1a01808210ebfcdbebc34dd0494c0064b"
+  },
+  "id": "x8ose2zY1aomeQEU",
+  "tags": []
+}

@@ -1,0 +1,263 @@
+{
+  "name": "Summarize Google Sheets Feedback via GPT-4",
+  "nodes": [
+    {
+      "parameters": {},
+      "id": "a626e843-f4ac-4881-80fb-d8d9b775cf54",
+      "name": "When clicking \"Test workflow\"",
+      "type": "n8n-nodes-base.manualTrigger",
+      "position": [
+        -336,
+        176
+      ],
+      "typeVersion": 1
+    },
+    {
+      "parameters": {
+        "content": "### 1. Create a Google Sheet document\n* This tutorial uses Google Sheet document connected to Google Forms, but a standalone Sheet document will work too\n* Adapt initial trigger to your needs: run manually or at some time intervals\n\n[Link to the Google Sheets template](https://docs.google.com/spreadsheets/d/1Kcr1oF_RrfNQJczmJDpwClOSYpvSnwbeX-_pdUo91-I/edit?usp=sharing)",
+        "height": 349,
+        "width": 369.1031874662338
+      },
+      "id": "72c80840-14d5-4a92-9428-e4016b74322b",
+      "name": "Sticky Note",
+      "type": "n8n-nodes-base.stickyNote",
+      "position": [
+        -368,
+        -16
+      ],
+      "typeVersion": 1
+    },
+    {
+      "parameters": {
+        "content": "### 2. Combine all answers into an array\n* Since the main goal is to provide an overall summary, we need to combine all answers for each Google Form question\n* Aggregate Node takes multiple incoming items and produces just a single item which contains arrays of user feedback",
+        "height": 319,
+        "width": 394
+      },
+      "id": "48a8aec5-24f9-4de7-8279-a8e866851b15",
+      "name": "Sticky Note1",
+      "type": "n8n-nodes-base.stickyNote",
+      "position": [
+        32,
+        16
+      ],
+      "typeVersion": 1
+    },
+    {
+      "parameters": {
+        "content": "### 3. Generate a summary report\n* Enter a __system message__ with a overall instructions on how to analyze the feedback form\n* Provide a __user message__ with JSON arrays.\n\n__NB! Consider splitting the form questions for a very long forms or when the number of responses is too high__",
+        "height": 319,
+        "width": 432
+      },
+      "id": "321495f8-f5eb-4c6e-8561-bd4ab68ad6ba",
+      "name": "Sticky Note2",
+      "type": "n8n-nodes-base.stickyNote",
+      "position": [
+        480,
+        16
+      ],
+      "typeVersion": 1
+    },
+    {
+      "parameters": {
+        "content": "### 4. Convert to HTML and send an email\n* GPT is configured to reply in Markdown format. Markdown Node converts such text into HTML\n* Finally, the Gmail node sends a message with HTML report",
+        "height": 319,
+        "width": 359.1031874662346
+      },
+      "id": "043659a3-4423-46f5-8a05-d27540eb01ff",
+      "name": "Sticky Note3",
+      "type": "n8n-nodes-base.stickyNote",
+      "position": [
+        944,
+        16
+      ],
+      "typeVersion": 1
+    },
+    {
+      "parameters": {
+        "documentId": {
+          "__rl": true,
+          "mode": "list",
+          "value": "1Kcr1oF_RrfNQJczmJDpwClOSYpvSnwbeX-_pdUo91-I",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1Kcr1oF_RrfNQJczmJDpwClOSYpvSnwbeX-_pdUo91-I/edit?usp=drivesdk",
+          "cachedResultName": "Event feedback form (Responses)"
+        },
+        "sheetName": {
+          "__rl": true,
+          "mode": "list",
+          "value": 2035968519,
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1Kcr1oF_RrfNQJczmJDpwClOSYpvSnwbeX-_pdUo91-I/edit#gid=2035968519",
+          "cachedResultName": "Form Responses 1"
+        },
+        "options": {}
+      },
+      "id": "11e3bcfa-071e-4e64-b51e-57513c7261ba",
+      "name": "Get Google Sheets records",
+      "type": "n8n-nodes-base.googleSheets",
+      "position": [
+        -144,
+        176
+      ],
+      "typeVersion": 4.2
+    },
+    {
+      "parameters": {
+        "fieldsToAggregate": {
+          "fieldToAggregate": [
+            {
+              "fieldToAggregate": "['What went great?']"
+            },
+            {
+              "fieldToAggregate": "['How can we improve?']"
+            },
+            {
+              "fieldToAggregate": "['What is the chance of recommending our event?']"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "id": "fb829ebf-ab76-4810-8a22-25f4ee9a2265",
+      "name": "Aggregate responses into arrays",
+      "type": "n8n-nodes-base.aggregate",
+      "position": [
+        192,
+        176
+      ],
+      "typeVersion": 1
+    },
+    {
+      "parameters": {
+        "resource": "chat",
+        "chatModel": "gpt-4-turbo-preview",
+        "prompt": {
+          "messages": [
+            {
+              "role": "system",
+              "content": "Your task is to summarize event feedback form responses. You will receive answers on three questions:\n1. What went great?\n2. How can we improve?\n3. What is the chance of recommending our event?\n\nEach questions has several answers separated by | character.\nAnalyze each question and prepare a summary report. It should contain an overall sentiment regarding the event, followed by the constructive ideas of what to improve.\n\nReply in Markdown formatting"
+            },
+            {
+              "content": "=1. What went great: ```{{ $json['What went great?'].join(' | ') }}```\n2. How can we improve: ```{{ $json['How can we improve?'].join(' | ') }}```\n3. What is the chance of recommending our event: ```{{ $json['What is the chance of recommending our event?'].join(' | ') }}```"
+            }
+          ]
+        },
+        "options": {
+          "temperature": 0.3
+        },
+        "requestOptions": {}
+      },
+      "id": "3b0859f6-c07b-4049-85fd-d7979191c880",
+      "name": "Summarize via GPT model",
+      "type": "n8n-nodes-base.openAi",
+      "position": [
+        624,
+        176
+      ],
+      "typeVersion": 1.1
+    },
+    {
+      "parameters": {
+        "mode": "markdownToHtml",
+        "markdown": "={{ $json.message.content }}",
+        "options": {
+          "completeHTMLDocument": false
+        }
+      },
+      "id": "08679bec-65a4-4162-8607-f3b4ef27afcf",
+      "name": "Convet from Markdown to HTML",
+      "type": "n8n-nodes-base.markdown",
+      "position": [
+        976,
+        176
+      ],
+      "typeVersion": 1
+    },
+    {
+      "parameters": {
+        "sendTo": "teds.tech.talks@gmail.com",
+        "subject": "Feedback form response",
+        "message": "={{ $json.data }}",
+        "options": {
+          "appendAttribution": false
+        }
+      },
+      "id": "72d8bc94-c300-4cc2-b1a5-84432fee0d83",
+      "name": "Send via Gmail",
+      "type": "n8n-nodes-base.gmail",
+      "position": [
+        1152,
+        176
+      ],
+      "typeVersion": 2.1,
+      "webhookId": "44bd3ee3-dc18-4d45-b445-c07b17d3fb54"
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "Summarize via GPT model": {
+      "main": [
+        [
+          {
+            "node": "Convet from Markdown to HTML",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Get Google Sheets records": {
+      "main": [
+        [
+          {
+            "node": "Aggregate responses into arrays",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Convet from Markdown to HTML": {
+      "main": [
+        [
+          {
+            "node": "Send via Gmail",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "When clicking \"Test workflow\"": {
+      "main": [
+        [
+          {
+            "node": "Get Google Sheets records",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Aggregate responses into arrays": {
+      "main": [
+        [
+          {
+            "node": "Summarize via GPT model",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1",
+    "binaryMode": "separate"
+  },
+  "versionId": "d57aef80-ab76-44f4-a62f-c3c41cab03f4",
+  "meta": {
+    "instanceId": "8423ef9354615071201f014b4e3db4a1a01808210ebfcdbebc34dd0494c0064b"
+  },
+  "id": "Lv79Z9hlyKyhNAEn",
+  "tags": []
+}

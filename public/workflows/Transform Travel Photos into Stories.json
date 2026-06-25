@@ -1,0 +1,481 @@
+{
+  "name": "Transform Travel Photos into Stories",
+  "nodes": [
+    {
+      "parameters": {
+        "fieldToSplitOut": "photos",
+        "options": {
+          "destinationFieldName": "data"
+        }
+      },
+      "id": "7a07c8df-aab8-4ee3-9f97-6e7d950ca826",
+      "name": "Split Photos Array",
+      "type": "n8n-nodes-base.splitOut",
+      "position": [
+        -192,
+        368
+      ],
+      "typeVersion": 1
+    },
+    {
+      "parameters": {
+        "resource": "image",
+        "operation": "analyze",
+        "modelId": {
+          "__rl": true,
+          "mode": "list",
+          "value": "gpt-4o"
+        },
+        "inputType": "base64",
+        "options": {}
+      },
+      "id": "28331d3f-6dc5-4b99-98de-04a46f32adab",
+      "name": "Vision Analysis",
+      "type": "@n8n/n8n-nodes-langchain.openAi",
+      "position": [
+        320,
+        240
+      ],
+      "typeVersion": 1.8
+    },
+    {
+      "parameters": {
+        "modelId": {
+          "__rl": true,
+          "mode": "list",
+          "value": "gpt-4.1",
+          "cachedResultName": "GPT-4.1"
+        },
+        "messages": {
+          "values": [
+            {
+              "content": "=Based on these trip photos and analysis, create an engaging travel story:\n\n{{ JSON.stringify($json.tripDays, null, 2) }}\n\nFormat the output as a structured story with:\n\n1. Trip title\n2. Brief introduction\n3. Day-by-day narrative with titles\n4. Memorable moments highlights\n5. Closing reflection"
+            },
+            {
+              "content": "=You are a professional storyteller crafting a first-person narrative using the user's photo sequence. Write in a narrative style that brings the journey to life. Include sensory details, emotions, and cultural observations. \n\n**Structure the story by days** with creative titles for each day. Make it personal and immersive. \n\n**Context Summary**\n- Submission Time: {{ $now.toUTC()}}\n- Number of Photos: {{ $json.totalPhotos }}\n- Time Range: {{ $json.dateRange.start }} to {{ $json.dateRange.end }}\n\n**Photos Provided (chronological order):**\n\n\n**Your Task**\n- Create an immersive travel or personal story based on the moments captured in the photos\n- Title the story creatively and meaningfully\n- Write in **first-person past tense**\n- Include **sensory details** (sights, sounds, feelings, etc.)\n- Format using **Markdown**: use headings, paragraphs, and line breaks\n- Do **not** reference filenames or technical details\n- **focus** on emotion, story, and setting\n- Conclude with a reflective insight or emotional takeaway\n\n**Tone & Style Options**\nChoose one based on image mood:\n- Warm and nostalgic\n- Playful and lighthearted\n- Poetic and introspective\n- Adventurous and energetic\n\n**Output Format**\nTitle: <Title for Day 1>\n<Story for the tripDay 1>\n\nTitle: <Title for Day 2>\n<Story for the tripDay 2>\n\nTitle: <Title for Day 3>\n<Story for the tripDay 3>\n\nSummary: <Summarize all trip days in less than 500 words>\n\n",
+              "role": "system"
+            }
+          ]
+        },
+        "jsonOutput": true,
+        "options": {
+          "frequency_penalty": 0,
+          "presence_penalty": 0,
+          "temperature": 0.7,
+          "topP": 1
+        }
+      },
+      "id": "231617bb-ebe1-4ca7-9a69-e9aaae85d6e8",
+      "name": "Generate Travel Story",
+      "type": "@n8n/n8n-nodes-langchain.openAi",
+      "position": [
+        1024,
+        368
+      ],
+      "typeVersion": 1.8
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "success",
+              "name": "success",
+              "type": "boolean",
+              "value": true
+            },
+            {
+              "id": "storybook",
+              "name": "storybook",
+              "type": "object",
+              "value": "={{ $json.message.content }}"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "id": "2529c0f3-f958-4f47-bd07-da9add2b2513",
+      "name": "Format Final Response",
+      "type": "n8n-nodes-base.set",
+      "position": [
+        1440,
+        368
+      ],
+      "typeVersion": 3.4
+    },
+    {
+      "parameters": {
+        "operation": "toBinary",
+        "sourceProperty": "data.data",
+        "options": {
+          "fileName": "={{ $json.data.filename }}"
+        }
+      },
+      "id": "61eaf620-5270-4b62-b99d-8532e2852b19",
+      "name": "Convert to File",
+      "type": "n8n-nodes-base.convertToFile",
+      "position": [
+        80,
+        240
+      ],
+      "typeVersion": 1.1
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "photos",
+              "name": "photos",
+              "type": "array",
+              "value": "={{ $item(\"0\").$node[\"Photo Upload Webhook\"].json[\"body\"][\"photos\"] }}"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "id": "a09e4bad-b67d-4b75-8c20-85fcca8502cd",
+      "name": "Get Photos Array",
+      "type": "n8n-nodes-base.set",
+      "position": [
+        -464,
+        368
+      ],
+      "typeVersion": 3.4
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "df19c366-e65d-4614-a3c5-f1a317b3c1e7",
+              "name": "filename",
+              "type": "string",
+              "value": "={{ $json.data.filename }}"
+            },
+            {
+              "id": "1177488a-ba24-4a04-9cfc-fde61cbfbeb0",
+              "name": "size",
+              "type": "number",
+              "value": "={{ $json.data.size }}"
+            },
+            {
+              "id": "6c83cb35-d22e-4074-b685-a5a229f3edb0",
+              "name": "timestamp",
+              "type": "string",
+              "value": "={{ $json.data.lastModified }}"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "id": "f821161f-7810-4d1c-ab36-081410495813",
+      "name": "Set Photo Attribs",
+      "type": "n8n-nodes-base.set",
+      "position": [
+        80,
+        640
+      ],
+      "typeVersion": 3.4
+    },
+    {
+      "parameters": {
+        "mode": "combine",
+        "combineBy": "combineByPosition",
+        "options": {
+          "clashHandling": {
+            "values": {
+              "resolveClash": "preferLast"
+            }
+          }
+        }
+      },
+      "id": "d19d82c1-d114-4edd-aa3b-ee080a51a49f",
+      "name": "Combine",
+      "type": "n8n-nodes-base.merge",
+      "position": [
+        560,
+        368
+      ],
+      "typeVersion": 3.2
+    },
+    {
+      "parameters": {
+        "jsCode": "// Group photos by date\nconst photosByDate = {};\n\nfor (const item of $input.all()) {\n  const dateFormatted = new Date (item.json.timestamp).toDateString();\n  const date = dateFormatted;\n  if (!photosByDate[date]) {\n    photosByDate[date] = [];\n  }\n  photosByDate[date].push(item.json);\n}\n\n// Sort dates and create day entries\nconst sortedDates = Object.keys(photosByDate).sort();\nconst dayEntries = [];\n\nfor (const date of sortedDates) {\n  const photos = photosByDate[date];\n  \n  // Sort photos by timestamp within each day\n  photos.sort((a, b) => new Date(a.timestamp) - new Date(b.timestamp));\n  \n  // Extract themes for the day\n  const dayThemes = [...new Set(photos.flatMap(p => p.themes))];\n  \n  dayEntries.push({\n    date: date,\n    dayNumber: sortedDates.indexOf(date) + 1,\n    photos: photos,\n    themes: dayThemes,\n    photoCount: photos.length\n  });\n}\n\nreturn [{\n  json: {\n    tripDays: dayEntries,\n    totalDays: dayEntries.length,\n    totalPhotos: $input.all().length,\n    dateRange: {\n      start: sortedDates[0],\n      end: sortedDates[sortedDates.length - 1]\n    }\n  }\n}];"
+      },
+      "id": "d4bf624d-4c85-438c-b781-f92f13f6e1d8",
+      "name": "Group Photos by Day",
+      "type": "n8n-nodes-base.code",
+      "position": [
+        768,
+        368
+      ],
+      "typeVersion": 2
+    },
+    {
+      "parameters": {
+        "httpMethod": "POST",
+        "path": "tripteller-upload",
+        "responseMode": "lastNode",
+        "options": {}
+      },
+      "id": "371fdda3-be09-41f7-ade0-9d1fa07ffa57",
+      "name": "Photo Upload Webhook",
+      "type": "n8n-nodes-base.webhook",
+      "position": [
+        -736,
+        368
+      ],
+      "webhookId": "9b3252c9-6cc8-4ac4-9723-0334a8a76923",
+      "typeVersion": 2.1
+    },
+    {
+      "parameters": {
+        "content": "📌 ENTRY POINT\n- Listens for POST requests at `/tripteller-upload`\n- Expects photos array in request body",
+        "height": 416,
+        "width": 304
+      },
+      "id": "bc12a9e8-4f8f-4374-8891-ca2905099b19",
+      "name": "Sticky Note",
+      "type": "n8n-nodes-base.stickyNote",
+      "position": [
+        -832,
+        144
+      ],
+      "typeVersion": 1
+    },
+    {
+      "parameters": {
+        "content": "📌 DATA EXTRACTION\n- Extracts 'photos' array from webhook payload\n- Creates clean data structure for downstream processing\n- Input: body.photos from webhook\n- Output: Structured photos array",
+        "height": 416
+      },
+      "id": "d13d43d6-9295-4968-b1cc-6d08f6cfbfcb",
+      "name": "Sticky Note1",
+      "type": "n8n-nodes-base.stickyNote",
+      "position": [
+        -512,
+        144
+      ],
+      "typeVersion": 1
+    },
+    {
+      "parameters": {
+        "content": "📌 PHOTO SEPARATION\n- Splits photos array into individual items\n- Each photo becomes separate workflow execution\n- Field: 'photos' → destination: 'data'",
+        "height": 416
+      },
+      "id": "1497f0e8-ed25-4865-9c75-e6a181cb8d9c",
+      "name": "Sticky Note2",
+      "type": "n8n-nodes-base.stickyNote",
+      "position": [
+        -256,
+        144
+      ],
+      "typeVersion": 1
+    },
+    {
+      "parameters": {
+        "content": "📌 BINARY CONVERSION\n- Converts base64 photo data to binary format\n- Required for OpenAI Analyze Image operation\n- Preserves original filename from upload\n- Input: data.data → Output: Binary file object",
+        "height": 400
+      },
+      "id": "43eba03d-6f07-4301-97bb-9e684b3bca69",
+      "name": "Sticky Note3",
+      "type": "n8n-nodes-base.stickyNote",
+      "position": [
+        0,
+        0
+      ],
+      "typeVersion": 1
+    },
+    {
+      "parameters": {
+        "content": "📌 METADATA EXTRACTION\n- Captures: filename, size, timestamp (lastModified)\n- Creates photo metadata for story context\n- Runs parallel with file conversion\n- Essential for chronological ordering",
+        "height": 368
+      },
+      "id": "335c2934-f255-4160-a4b1-a34e870b7e87",
+      "name": "Sticky Note4",
+      "type": "n8n-nodes-base.stickyNote",
+      "position": [
+        0,
+        416
+      ],
+      "typeVersion": 1
+    },
+    {
+      "parameters": {
+        "content": "📌 AI IMAGE ANALYSIS\n- Model: GPT-4o (Vision enabled)\n- Analyzes photo content, objects, scenes, emotions\n- Input: Binary image file\n- Output: Detailed photo description and themes\n- Credentials: OpenAI API account",
+        "height": 400
+      },
+      "id": "9bd268c2-5e3f-4b1d-befc-eea2f83bf1c4",
+      "name": "Sticky Note5",
+      "type": "n8n-nodes-base.stickyNote",
+      "position": [
+        256,
+        0
+      ],
+      "typeVersion": 1
+    },
+    {
+      "parameters": {
+        "content": "📌 CHRONOLOGICAL ORGANIZATION\n- JavaScript function groups photos by date\n- Sorts photos within each day by timestamp\n- Extracts themes for each day\n- Creates structured trip days with:\n  - Date, day number, photo count\n  - Sorted photos, combined themes\n  - Total days and date range\n",
+        "height": 544,
+        "width": 256
+      },
+      "id": "b3803005-21b1-4f66-aea0-c6d983fffa8b",
+      "name": "Sticky Note6",
+      "type": "n8n-nodes-base.stickyNote",
+      "position": [
+        688,
+        0
+      ],
+      "typeVersion": 1
+    },
+    {
+      "parameters": {
+        "content": "📌 AI STORY CREATION\n- Model: GPT-4O for advanced narrative generation\n- Input: Grouped photo data with analysis\n- Prompts for:\n  - First-person past tense narrative\n  - Day-by-day structure with creative titles\n  - Sensory details and emotional depth\n  - Markdown formatting\n- Temperature: 0.7 (creative but focused)\n- JSON output format",
+        "height": 544,
+        "width": 352
+      },
+      "id": "75b87dc8-26fe-45ba-95ae-41fd532e8943",
+      "name": "Sticky Note7",
+      "type": "n8n-nodes-base.stickyNote",
+      "position": [
+        960,
+        0
+      ],
+      "typeVersion": 1
+    },
+    {
+      "parameters": {
+        "content": "📌 OUTPUT FORMATTING\n- Creates final response structure\n- Sets success: true\n- Packages story content in 'storybook' object\n- Ready for client consumption",
+        "height": 336,
+        "width": 304
+      },
+      "id": "194d162e-03e9-465c-b7b7-137e2665bb0c",
+      "name": "Sticky Note8",
+      "type": "n8n-nodes-base.stickyNote",
+      "position": [
+        1328,
+        208
+      ],
+      "typeVersion": 1
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "Combine": {
+      "main": [
+        [
+          {
+            "node": "Group Photos by Day",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Convert to File": {
+      "main": [
+        [
+          {
+            "node": "Vision Analysis",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Vision Analysis": {
+      "main": [
+        [
+          {
+            "node": "Combine",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Get Photos Array": {
+      "main": [
+        [
+          {
+            "node": "Split Photos Array",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Set Photo Attribs": {
+      "main": [
+        [
+          {
+            "node": "Combine",
+            "type": "main",
+            "index": 1
+          }
+        ]
+      ]
+    },
+    "Split Photos Array": {
+      "main": [
+        [
+          {
+            "node": "Convert to File",
+            "type": "main",
+            "index": 0
+          },
+          {
+            "node": "Set Photo Attribs",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Group Photos by Day": {
+      "main": [
+        [
+          {
+            "node": "Generate Travel Story",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Photo Upload Webhook": {
+      "main": [
+        [
+          {
+            "node": "Get Photos Array",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Generate Travel Story": {
+      "main": [
+        [
+          {
+            "node": "Format Final Response",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1",
+    "binaryMode": "separate"
+  },
+  "versionId": "dae15ab0-c4f1-42c7-80bb-0ec3a212aab8",
+  "meta": {
+    "instanceId": "8423ef9354615071201f014b4e3db4a1a01808210ebfcdbebc34dd0494c0064b"
+  },
+  "id": "qYmn1CLc39Y4UM1w",
+  "tags": []
+}

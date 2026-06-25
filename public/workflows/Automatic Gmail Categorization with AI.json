@@ -1,0 +1,531 @@
+{
+  "name": "Automatic Gmail Categorization with AI",
+  "nodes": [
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "e8fecc44-bfcf-42cd-a82d-b2963d8f4c94",
+              "name": "id",
+              "type": "string",
+              "value": "={{ $json.id }}"
+            },
+            {
+              "id": "4967158d-b4ee-41b4-a945-d19462d08886",
+              "name": "text",
+              "type": "string",
+              "value": "={{ $json.text ? $json.text : $json.html}}"
+            },
+            {
+              "id": "48cf009c-69ea-48aa-9de8-d53039aca4a5",
+              "name": "from",
+              "type": "string",
+              "value": "={{ $json.from.value[0].name }}"
+            },
+            {
+              "id": "cfd63044-5e92-44c3-ad28-16118c1b83cb",
+              "name": "threadId",
+              "type": "string",
+              "value": "={{ $json.threadId }}"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "id": "1b02d81a-db5e-4ec5-8ce0-e0938eb3d734",
+      "name": "Edit Fields",
+      "type": "n8n-nodes-base.set",
+      "position": [
+        -912,
+        288
+      ],
+      "typeVersion": 3.4
+    },
+    {
+      "parameters": {
+        "promptType": "define",
+        "text": "=You are a strict JSON generator.\n\nAnalyze the following email content and classify it into one of the following categories:\n\n- \"Action\" → bills, inquiries, reply needed, or require my attention.\n- \"Informational\" → updates, shipping, delivery alerts, social media updates or messages. \n- \"Spam\" → promotional or marketing emails.\n- \"Receipt\" → receipts of purchases or subscriptions.\n\nSummary: Extract the most important information of the email into 1 sentence, not more than 4000 characters. \n\nReturn your response in a JSON object, **only using** this exact format (this is an example — follow this structure exactly):\n{ \"label\": \"<one of the 4 categories>\", \"summary\": \"<Summary>\", \"id\": {{ $json.id }}, \"threadId\": {{ $json.threadId }} }\n\nExample output (follow this exact style):\n{ \"label\": \"Informational\", \"summary\": \"Your Apple Magic Keyboard has shipped and will arrive June 28.\", \"id\": \"abc123\" }\n\nRules:\n- Do NOT return markdown (no triple backticks, no ```json)\n- Use double quotes for keys and string values\n- Do NOT include explanations, extra text, or formatting\n- Return ONLY the one-line function call above, replacing values as needed and using the exact format above.\n\nReview your response to ensure you meet the rules before you generate the output. \n\n\nid: {{ $json.id }}\nthreadId: {{ $json.threadId }}\n\nEmail content:\n{{ $json.text }}\n",
+        "options": {}
+      },
+      "id": "932cf225-a519-4858-b3da-4c7a172146aa",
+      "name": "AI Agent",
+      "type": "@n8n/n8n-nodes-langchain.agent",
+      "position": [
+        -688,
+        288
+      ],
+      "retryOnFail": true,
+      "typeVersion": 2,
+      "alwaysOutputData": true,
+      "onError": "continueRegularOutput"
+    },
+    {
+      "parameters": {
+        "schemaType": "manual",
+        "inputSchema": "{\n  \"type\": \"object\",\n  \"properties\": {\n    \"label\": { \"type\": \"string\" },\n    \"summary\": { \"type\": \"string\" },\n    \"id\": { \"type\": \"string\" },\n    \"threadId\": { \"type\": \"string\" }\n  },\n  \"required\": [\"label\", \"id\"]\n}\n"
+      },
+      "id": "226ce9f1-e52f-45f4-92ee-93dd63e4892f",
+      "name": "Structured Output Parser",
+      "type": "@n8n/n8n-nodes-langchain.outputParserStructured",
+      "position": [
+        -432,
+        512
+      ],
+      "typeVersion": 1.3
+    },
+    {
+      "parameters": {
+        "rule": {
+          "interval": [
+            {
+              "field": "hours"
+            }
+          ]
+        }
+      },
+      "id": "8a2ed567-a321-415e-b1c0-e03196883f82",
+      "name": "Schedule Trigger",
+      "type": "n8n-nodes-base.scheduleTrigger",
+      "position": [
+        -1360,
+        288
+      ],
+      "typeVersion": 1.2
+    },
+    {
+      "parameters": {
+        "model": {
+          "__rl": true,
+          "mode": "list",
+          "value": "gpt-4o",
+          "cachedResultName": "gpt-4o"
+        },
+        "options": {}
+      },
+      "id": "49a550dc-7f2d-4cd4-a8af-8aece160d5f4",
+      "name": "OpenAI Chat Model",
+      "type": "@n8n/n8n-nodes-langchain.lmChatOpenAi",
+      "position": [
+        -688,
+        512
+      ],
+      "typeVersion": 1.2
+    },
+    {
+      "parameters": {
+        "operation": "getAll",
+        "returnAll": true,
+        "simple": false,
+        "filters": {
+          "readStatus": "unread"
+        },
+        "options": {}
+      },
+      "id": "d0006770-a0ce-4ce6-94a1-21eb78c320c3",
+      "name": "Get All Unread Messages",
+      "type": "n8n-nodes-base.gmail",
+      "position": [
+        -1136,
+        288
+      ],
+      "webhookId": "59626731-064c-469a-ab85-a95df2480031",
+      "typeVersion": 2.1
+    },
+    {
+      "parameters": {
+        "rules": {
+          "values": [
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "strict",
+                  "version": 2
+                },
+                "combinator": "and",
+                "conditions": [
+                  {
+                    "id": "7822ad3b-3f0a-4e7e-8f3c-96641f2e2d4a",
+                    "operator": {
+                      "type": "string",
+                      "operation": "equals"
+                    },
+                    "leftValue": "={{ $json.output.label }}",
+                    "rightValue": "Action"
+                  }
+                ]
+              },
+              "renameOutput": true,
+              "outputKey": "Action"
+            },
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "strict",
+                  "version": 2
+                },
+                "combinator": "and",
+                "conditions": [
+                  {
+                    "id": "a076e618-a956-4ea7-a253-67e90a008495",
+                    "operator": {
+                      "name": "filter.operator.equals",
+                      "type": "string",
+                      "operation": "equals"
+                    },
+                    "leftValue": "={{ $json.output.label }}",
+                    "rightValue": "Informational"
+                  }
+                ]
+              },
+              "renameOutput": true,
+              "outputKey": "Informational"
+            },
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "strict",
+                  "version": 2
+                },
+                "combinator": "and",
+                "conditions": [
+                  {
+                    "id": "873953c5-db09-450c-b5ed-59f695bfc9af",
+                    "operator": {
+                      "name": "filter.operator.equals",
+                      "type": "string",
+                      "operation": "equals"
+                    },
+                    "leftValue": "={{ $json.output.label }}",
+                    "rightValue": "Receipt"
+                  }
+                ]
+              },
+              "renameOutput": true,
+              "outputKey": "Receipt"
+            }
+          ]
+        },
+        "options": {
+          "fallbackOutput": "extra"
+        }
+      },
+      "id": "e03fd69a-e8c1-42b3-89e3-8a775cec383e",
+      "name": "Switch",
+      "type": "n8n-nodes-base.switch",
+      "position": [
+        -224,
+        256
+      ],
+      "typeVersion": 3.2
+    },
+    {
+      "parameters": {
+        "model": {
+          "__rl": true,
+          "mode": "list",
+          "value": "gpt-3.5-turbo",
+          "cachedResultName": "gpt-3.5-turbo"
+        },
+        "options": {}
+      },
+      "id": "aaae4e11-af32-49ca-929f-a10197f71dfb",
+      "name": "OpenAI Fall Back Model",
+      "type": "@n8n/n8n-nodes-langchain.lmChatOpenAi",
+      "position": [
+        -560,
+        512
+      ],
+      "typeVersion": 1.2
+    },
+    {
+      "parameters": {
+        "resource": "thread",
+        "operation": "delete",
+        "threadId": "={{ $json.output.threadId }}"
+      },
+      "id": "c18ce5a0-7dca-45a6-91ca-6006664c8b65",
+      "name": "Delete email",
+      "type": "n8n-nodes-base.gmail",
+      "position": [
+        0,
+        576
+      ],
+      "webhookId": "3466588b-86a6-4072-8879-11997f48e1d4",
+      "typeVersion": 2.1,
+      "onError": "continueRegularOutput"
+    },
+    {
+      "parameters": {
+        "operation": "markAsRead",
+        "messageId": "={{ $json.id }}"
+      },
+      "id": "8a2005e9-474d-44aa-84ce-13cfebc6a702",
+      "name": "Mark email as read",
+      "type": "n8n-nodes-base.gmail",
+      "position": [
+        336,
+        224
+      ],
+      "webhookId": "f3131e67-dfdb-40d8-9199-bb79069b0c33",
+      "typeVersion": 2.1
+    },
+    {
+      "parameters": {
+        "operation": "addLabels",
+        "messageId": "={{ $json.output.id }}",
+        "labelIds": [
+          "Label_3361902760602362460"
+        ]
+      },
+      "id": "85bcb713-838f-4cb0-ad4c-90e447da004b",
+      "name": "Add label \"Receipt\" to email",
+      "type": "n8n-nodes-base.gmail",
+      "position": [
+        0,
+        384
+      ],
+      "webhookId": "89f06cdb-8ae8-4e84-93ec-00c48d2cecfe",
+      "typeVersion": 2.1
+    },
+    {
+      "parameters": {
+        "operation": "addLabels",
+        "messageId": "={{ $json.output.id }}",
+        "labelIds": [
+          "Label_4190586288433010009",
+          "IMPORTANT"
+        ]
+      },
+      "id": "3479b515-044b-49a4-b7c2-2d503d1b49cf",
+      "name": "Add label \"Action\" to email",
+      "type": "n8n-nodes-base.gmail",
+      "position": [
+        0,
+        0
+      ],
+      "webhookId": "d3bf8de1-aa15-47d2-9c7b-6be8d3b4468f",
+      "typeVersion": 2.1
+    },
+    {
+      "parameters": {
+        "content": "### 💡 Schedule Trigger\nThis runs every hour. You can change the interval here depending on how often you want your Gmail to be processed.",
+        "height": 304,
+        "width": 208,
+        "color": 5
+      },
+      "id": "dc8fb128-7e59-4071-9603-845afd58cbc6",
+      "name": "Sticky Note",
+      "type": "n8n-nodes-base.stickyNote",
+      "position": [
+        -1424,
+        144
+      ],
+      "typeVersion": 1
+    },
+    {
+      "parameters": {
+        "content": "### ⚠️ Setup Required\n- Connect your Gmail account using OAuth2. \n- Add your OpenAI API Key under “API Credentials”.\n- Create these labels in your Gmail: Action, Informational, Spam and Receipt",
+        "height": 224,
+        "width": 304
+      },
+      "id": "096d51e7-4263-42ed-b6b8-bf089ae9d0ed",
+      "name": "Sticky Note1",
+      "type": "n8n-nodes-base.stickyNote",
+      "position": [
+        -1408,
+        544
+      ],
+      "typeVersion": 1
+    },
+    {
+      "parameters": {
+        "content": "### 💡 Customize Classification Logic\nYou can change the prompt to match your context. For example, tell the AI to detect more labels like `Meeting`, `Newsletter`, etc.",
+        "height": 320,
+        "width": 432,
+        "color": 5
+      },
+      "id": "7f765705-e674-462f-a9e2-5bb19e27671e",
+      "name": "Sticky Note2",
+      "type": "n8n-nodes-base.stickyNote",
+      "position": [
+        -736,
+        128
+      ],
+      "typeVersion": 1
+    },
+    {
+      "parameters": {
+        "content": "### 💡 Add More Labels\nWant to detect  `Meeting`, `Newsletter`, etc?\nAdd more conditions here and route them to different Gmail actions.",
+        "height": 352,
+        "color": 5
+      },
+      "id": "72c780de-67fa-4b24-be90-b7cbe3b1d8c6",
+      "name": "Sticky Note3",
+      "type": "n8n-nodes-base.stickyNote",
+      "position": [
+        -304,
+        128
+      ],
+      "typeVersion": 1
+    },
+    {
+      "parameters": {
+        "operation": "addLabels",
+        "messageId": "={{ $json.output.id }}",
+        "labelIds": [
+          "Label_4104611383523107189"
+        ]
+      },
+      "id": "38723707-9710-4165-a1c2-b45a6f5ee526",
+      "name": "Add label \"Informational\" to email",
+      "type": "n8n-nodes-base.gmail",
+      "position": [
+        0,
+        192
+      ],
+      "webhookId": "d3bf8de1-aa15-47d2-9c7b-6be8d3b4468f",
+      "typeVersion": 2.1
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "Switch": {
+      "main": [
+        [
+          {
+            "node": "Add label \"Action\" to email",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Add label \"Informational\" to email",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Add label \"Receipt\" to email",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Delete email",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "AI Agent": {
+      "main": [
+        [
+          {
+            "node": "Switch",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Edit Fields": {
+      "main": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Schedule Trigger": {
+      "main": [
+        [
+          {
+            "node": "Get All Unread Messages",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "OpenAI Chat Model": {
+      "ai_languageModel": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "ai_languageModel",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Get All Unread Messages": {
+      "main": [
+        [
+          {
+            "node": "Edit Fields",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Add label \"Action\" to email": {
+      "main": [
+        [
+          {
+            "node": "Mark email as read",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Add label \"Receipt\" to email": {
+      "main": [
+        [
+          {
+            "node": "Mark email as read",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Add label \"Informational\" to email": {
+      "main": [
+        [
+          {
+            "node": "Mark email as read",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1",
+    "binaryMode": "separate"
+  },
+  "versionId": "b2d64c78-f6d9-4e5e-851f-3b001cff5a98",
+  "meta": {
+    "instanceId": "8423ef9354615071201f014b4e3db4a1a01808210ebfcdbebc34dd0494c0064b"
+  },
+  "id": "0YOwiwPZxHQTNrac",
+  "tags": []
+}

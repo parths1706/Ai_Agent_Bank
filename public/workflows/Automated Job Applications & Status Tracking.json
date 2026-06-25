@@ -1,0 +1,703 @@
+{
+  "name": "Automated Job Applications & Status Tracking",
+  "nodes": [
+    {
+      "parameters": {
+        "content": "## 🎯 Job Application Automation System\n\n**What it does:**\n- Reads job listings from Google Sheets\n- Automatically applies to jobs with personalized cover letters\n- Tracks application status every 2 days\n- Sends email notifications for updates\n- Maintains complete application history\n\n**Who's it for:**\n- Job seekers wanting to automate repetitive applications\n- Recruiters managing bulk applications\n- Career coaches tracking client progress\n\n**Requirements:**\n- Google Sheets with job data\n- Gmail account for notifications\n- Resume stored online (Google Drive recommended)\n- Job platform API access (LinkedIn, Indeed)\n\n**Setup Instructions:**\n1. Create Google Sheet with required columns\n2. Configure your spreadsheet ID in 'Configuration' node\n3. Set up Google Sheets and Gmail credentials\n4. Update email addresses in notification nodes\n5. Test with 1-2 jobs before full automation\n\n**⚠️ Important:** Replace mock HTTP requests with actual job platform APIs. Current implementation is for demonstration purposes.",
+        "height": 464,
+        "width": 389,
+        "color": 4
+      },
+      "id": "abd5f7c1-17de-4627-bf54-c8687729819b",
+      "name": "📋 Template Overview",
+      "type": "n8n-nodes-base.stickyNote",
+      "position": [
+        -48,
+        -160
+      ],
+      "typeVersion": 1
+    },
+    {
+      "parameters": {
+        "content": "## 📊 Excel Sheet Structure\n\nRequired columns:\n- Job_ID: Unique identifier\n- Company: Company name\n- Position: Job title\n- Status: Not Applied, Applied, etc.\n- Applied_Date: Application date\n- Last_Checked: Last status check\n- Application_ID: Platform reference\n- Notes: Additional info\n- Job_URL: Direct job link\n- Priority: High, Medium, Low",
+        "height": 284,
+        "width": 295,
+        "color": 7
+      },
+      "id": "4a8bef5c-7b21-48c4-be83-0bfe74e29526",
+      "name": "📊 Sheet Structure",
+      "type": "n8n-nodes-base.stickyNote",
+      "position": [
+        448,
+        0
+      ],
+      "typeVersion": 1
+    },
+    {
+      "parameters": {
+        "content": "## 🔧 Configuration Setup\n\n1. Replace 'YOUR_GOOGLE_SHEET_ID' with actual ID\n2. Add your resume URL (Google Drive link)\n3. Customize cover letter template\n4. Update email addresses\n\n**Security Note:** Never hardcode API keys!\nUse n8n's credential store for all auth.",
+        "height": 224,
+        "width": 295,
+        "color": 6
+      },
+      "id": "4ad8a0ff-66e9-4e8e-9569-5b63f0f90f6c",
+      "name": "⚙️ Setup Notes",
+      "type": "n8n-nodes-base.stickyNote",
+      "position": [
+        800,
+        0
+      ],
+      "typeVersion": 1
+    },
+    {
+      "parameters": {},
+      "id": "9acbddd1-3d81-4c94-8c09-6cc9d81edcf6",
+      "name": "🕘 Daily Application Trigger",
+      "type": "n8n-nodes-base.cron",
+      "position": [
+        -144,
+        320
+      ],
+      "typeVersion": 1
+    },
+    {
+      "parameters": {
+        "options": {}
+      },
+      "id": "dfd00030-a236-4704-a3e2-194f929b67dd",
+      "name": "⚙️ Configuration",
+      "type": "n8n-nodes-base.set",
+      "position": [
+        80,
+        320
+      ],
+      "typeVersion": 3
+    },
+    {
+      "parameters": {
+        "documentId": "={{ $json.spreadsheetId }}",
+        "sheetName": "Jobs",
+        "options": {}
+      },
+      "id": "8dc49f73-e5a3-4d0f-8f3a-a0c13954cc48",
+      "name": "📖 Read Jobs Sheet",
+      "type": "n8n-nodes-base.googleSheets",
+      "position": [
+        304,
+        320
+      ],
+      "typeVersion": 4
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 1
+          },
+          "combinator": "and",
+          "conditions": [
+            {
+              "id": "not-applied",
+              "operator": {
+                "type": "string",
+                "operation": "equals"
+              },
+              "leftValue": "={{ $json.Status }}",
+              "rightValue": "Not Applied"
+            },
+            {
+              "id": "has-url",
+              "operator": {
+                "type": "string",
+                "operation": "isNotEmpty"
+              },
+              "leftValue": "={{ $json.Job_URL }}",
+              "rightValue": ""
+            }
+          ]
+        },
+        "options": {}
+      },
+      "id": "34e4177f-fa06-4b1d-807b-0135418c5484",
+      "name": "🎯 Filter Pending Applications",
+      "type": "n8n-nodes-base.filter",
+      "position": [
+        528,
+        320
+      ],
+      "typeVersion": 2
+    },
+    {
+      "parameters": {
+        "options": {
+          "reset": false
+        }
+      },
+      "id": "bd916e79-e99e-4126-874f-26dc5938765d",
+      "name": "🔄 Process Jobs One by One",
+      "type": "n8n-nodes-base.splitInBatches",
+      "position": [
+        752,
+        320
+      ],
+      "typeVersion": 3
+    },
+    {
+      "parameters": {
+        "options": {}
+      },
+      "id": "f34d5052-f9d0-4536-b941-9a823b7255d2",
+      "name": "📝 Prepare Application Data",
+      "type": "n8n-nodes-base.set",
+      "position": [
+        960,
+        320
+      ],
+      "typeVersion": 3
+    },
+    {
+      "parameters": {
+        "rules": {
+          "values": [
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "strict",
+                  "version": 1
+                },
+                "conditions": [
+                  {
+                    "leftValue": "",
+                    "rightValue": "",
+                    "operator": {
+                      "type": "string",
+                      "operation": "equals"
+                    }
+                  }
+                ],
+                "combinator": "and"
+              }
+            }
+          ]
+        },
+        "options": {}
+      },
+      "id": "15b7d023-c830-4160-9d8c-1412c7bd412a",
+      "name": "🔀 Route by Platform",
+      "type": "n8n-nodes-base.switch",
+      "position": [
+        1184,
+        320
+      ],
+      "typeVersion": 3
+    },
+    {
+      "parameters": {
+        "url": "https://api.linkedin.com/v2/jobs/applications",
+        "authentication": "predefinedCredentialType",
+        "nodeCredentialType": "linkedInOAuth2Api",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "Content-Type",
+              "value": "application/json"
+            }
+          ]
+        },
+        "sendBody": true,
+        "bodyParameters": {
+          "parameters": [
+            {
+              "name": "jobId",
+              "value": "={{ $json.Job_ID }}"
+            },
+            {
+              "name": "coverLetter",
+              "value": "={{ $json.personalizedCoverLetter }}"
+            },
+            {
+              "name": "resumeUrl",
+              "value": "={{ $json.resumeUrl }}"
+            }
+          ]
+        },
+        "options": {
+          "timeout": 30000
+        }
+      },
+      "id": "f4fba8df-7fec-48ea-8121-bedd97747c26",
+      "name": "💼 Apply via LinkedIn",
+      "type": "n8n-nodes-base.httpRequest",
+      "position": [
+        1408,
+        224
+      ],
+      "typeVersion": 4
+    },
+    {
+      "parameters": {
+        "url": "https://api.indeed.com/ads/applications",
+        "authentication": "predefinedCredentialType",
+        "nodeCredentialType": "indeedApi",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "Content-Type",
+              "value": "application/json"
+            }
+          ]
+        },
+        "sendBody": true,
+        "bodyParameters": {
+          "parameters": [
+            {
+              "name": "jobkey",
+              "value": "={{ $json.Job_ID }}"
+            },
+            {
+              "name": "message",
+              "value": "={{ $json.personalizedCoverLetter }}"
+            }
+          ]
+        },
+        "options": {
+          "timeout": 30000
+        }
+      },
+      "id": "6a53c367-c5c9-418a-a7bf-dda6334390bf",
+      "name": "🔍 Apply via Indeed",
+      "type": "n8n-nodes-base.httpRequest",
+      "position": [
+        1408,
+        432
+      ],
+      "typeVersion": 4
+    },
+    {
+      "parameters": {
+        "options": {}
+      },
+      "id": "0bd5aa80-c40d-4b4f-884e-2ccdec869909",
+      "name": "📊 Process Application Result",
+      "type": "n8n-nodes-base.set",
+      "position": [
+        1632,
+        320
+      ],
+      "typeVersion": 3
+    },
+    {
+      "parameters": {
+        "documentId": "={{ $('Configuration').first().json.spreadsheetId }}",
+        "sheetName": "Jobs",
+        "options": {}
+      },
+      "id": "4073770d-e5a8-468f-a996-ee57c5a7783b",
+      "name": "📝 Update Job Status",
+      "type": "n8n-nodes-base.googleSheets",
+      "position": [
+        1840,
+        320
+      ],
+      "typeVersion": 4
+    },
+    {
+      "parameters": {
+        "operation": "sendEmail"
+      },
+      "id": "6dc080a1-d747-461d-8510-601e557a473a",
+      "name": "📧 Send Application Notification",
+      "type": "n8n-nodes-base.gmail",
+      "position": [
+        2064,
+        320
+      ],
+      "typeVersion": 2,
+      "webhookId": "9269c9e6-e3a1-416f-9c38-16a6cef36998"
+    },
+    {
+      "parameters": {
+        "content": "## 📈 Status Tracking Workflow\n\nThis section runs every 2 days to:\n- Check status of applied jobs\n- Update the spreadsheet\n- Send notifications for changes\n\n**Note:** Replace mock status checks with actual API calls to job platforms for real status updates.",
+        "height": 204,
+        "width": 329,
+        "color": 7
+      },
+      "id": "199148cf-0150-43ad-b9c1-531d76b0b14c",
+      "name": "📊 Status Tracking Info",
+      "type": "n8n-nodes-base.stickyNote",
+      "position": [
+        0,
+        592
+      ],
+      "typeVersion": 1
+    },
+    {
+      "parameters": {},
+      "id": "5ff5ea63-8521-4307-aa3c-9778f9a66d01",
+      "name": "🕐 Status Check Trigger",
+      "type": "n8n-nodes-base.cron",
+      "position": [
+        -144,
+        832
+      ],
+      "typeVersion": 1
+    },
+    {
+      "parameters": {
+        "documentId": "={{ $('Configuration').first().json.spreadsheetId }}",
+        "sheetName": "Jobs",
+        "options": {}
+      },
+      "id": "4791f580-ea0c-41ef-b314-b9428b526249",
+      "name": "📖 Read Applied Jobs",
+      "type": "n8n-nodes-base.googleSheets",
+      "position": [
+        80,
+        832
+      ],
+      "typeVersion": 4
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 1
+          },
+          "combinator": "and",
+          "conditions": [
+            {
+              "id": "applied-filter",
+              "operator": {
+                "type": "string",
+                "operation": "equals"
+              },
+              "leftValue": "={{ $json.Status }}",
+              "rightValue": "Applied"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "id": "beab7cd1-0fa3-4bad-969b-114c90c850eb",
+      "name": "🎯 Filter Applied Jobs",
+      "type": "n8n-nodes-base.filter",
+      "position": [
+        304,
+        832
+      ],
+      "typeVersion": 2
+    },
+    {
+      "parameters": {
+        "options": {
+          "reset": false
+        }
+      },
+      "id": "f7907719-46be-4a51-b86c-c9004cd3f9ac",
+      "name": "🔄 Check Status One by One",
+      "type": "n8n-nodes-base.splitInBatches",
+      "position": [
+        528,
+        832
+      ],
+      "typeVersion": 3
+    },
+    {
+      "parameters": {
+        "options": {}
+      },
+      "id": "3ab5e172-3b59-4c62-af7e-b2e29c3ebd4f",
+      "name": "🔍 Mock Status Check",
+      "type": "n8n-nodes-base.set",
+      "position": [
+        752,
+        832
+      ],
+      "typeVersion": 3
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 1
+          },
+          "combinator": "and",
+          "conditions": [
+            {
+              "id": "status-changed",
+              "operator": {
+                "type": "string",
+                "operation": "notEquals"
+              },
+              "leftValue": "={{ $json.Status }}",
+              "rightValue": "={{ $json.newStatus }}"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "id": "99a66232-d742-4f9a-84bf-e4e0cc0c4397",
+      "name": "🔄 Check if Status Changed",
+      "type": "n8n-nodes-base.if",
+      "position": [
+        960,
+        832
+      ],
+      "typeVersion": 2
+    },
+    {
+      "parameters": {
+        "documentId": "={{ $('Configuration').first().json.spreadsheetId }}",
+        "sheetName": "Jobs",
+        "options": {}
+      },
+      "id": "e15a396e-2beb-409a-9d07-6a3d4e6cb411",
+      "name": "📝 Update Changed Status",
+      "type": "n8n-nodes-base.googleSheets",
+      "position": [
+        1184,
+        832
+      ],
+      "typeVersion": 4
+    },
+    {
+      "parameters": {
+        "operation": "sendEmail"
+      },
+      "id": "7d695d7b-e012-4314-b5f3-50cca61298df",
+      "name": "📧 Send Status Update",
+      "type": "n8n-nodes-base.gmail",
+      "position": [
+        1408,
+        832
+      ],
+      "typeVersion": 2,
+      "webhookId": "a6e9ce5d-4b0e-49c5-ba1b-a75c9965940e"
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "⚙️ Configuration": {
+      "main": [
+        [
+          {
+            "node": "📖 Read Jobs Sheet",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "📖 Read Jobs Sheet": {
+      "main": [
+        [
+          {
+            "node": "🎯 Filter Pending Applications",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "🔍 Apply via Indeed": {
+      "main": [
+        [
+          {
+            "node": "📊 Process Application Result",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "📖 Read Applied Jobs": {
+      "main": [
+        [
+          {
+            "node": "🎯 Filter Applied Jobs",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "📝 Update Job Status": {
+      "main": [
+        [
+          {
+            "node": "📧 Send Application Notification",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "🔀 Route by Platform": {
+      "main": [
+        [
+          {
+            "node": "💼 Apply via LinkedIn",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "🔍 Mock Status Check": {
+      "main": [
+        [
+          {
+            "node": "🔄 Check if Status Changed",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "💼 Apply via LinkedIn": {
+      "main": [
+        [
+          {
+            "node": "📊 Process Application Result",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "🎯 Filter Applied Jobs": {
+      "main": [
+        [
+          {
+            "node": "🔄 Check Status One by One",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "🕐 Status Check Trigger": {
+      "main": [
+        [
+          {
+            "node": "📖 Read Applied Jobs",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "📝 Update Changed Status": {
+      "main": [
+        [
+          {
+            "node": "📧 Send Status Update",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "🔄 Check Status One by One": {
+      "main": [
+        [
+          {
+            "node": "🔍 Mock Status Check",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "🔄 Check if Status Changed": {
+      "main": [
+        [
+          {
+            "node": "📝 Update Changed Status",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "🔄 Process Jobs One by One": {
+      "main": [
+        [
+          {
+            "node": "📝 Prepare Application Data",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "📝 Prepare Application Data": {
+      "main": [
+        [
+          {
+            "node": "🔀 Route by Platform",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "🕘 Daily Application Trigger": {
+      "main": [
+        [
+          {
+            "node": "⚙️ Configuration",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "📊 Process Application Result": {
+      "main": [
+        [
+          {
+            "node": "📝 Update Job Status",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "🎯 Filter Pending Applications": {
+      "main": [
+        [
+          {
+            "node": "🔄 Process Jobs One by One",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1",
+    "binaryMode": "separate"
+  },
+  "versionId": "494538da-3510-4062-9f5a-d544f197a892",
+  "meta": {
+    "instanceId": "8423ef9354615071201f014b4e3db4a1a01808210ebfcdbebc34dd0494c0064b"
+  },
+  "id": "V57MvbrwyAceiRi4",
+  "tags": []
+}

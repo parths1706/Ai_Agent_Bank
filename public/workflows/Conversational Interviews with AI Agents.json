@@ -1,0 +1,652 @@
+{
+  "name": "Conversational Interviews with AI Agents",
+  "nodes": [
+    {
+      "parameters": {
+        "rule": {
+          "interval": [
+            {
+              "field": "weeks",
+              "triggerAtDay": [
+                1
+              ],
+              "triggerAtHour": 7
+            }
+          ]
+        }
+      },
+      "id": "db831cc7-57bf-4822-b148-9e2be75217d9",
+      "name": "Schedule Trigger",
+      "type": "n8n-nodes-base.scheduleTrigger",
+      "position": [
+        480,
+        224
+      ],
+      "typeVersion": 1.2
+    },
+    {
+      "parameters": {
+        "propertyId": {
+          "__rl": true,
+          "mode": "list",
+          "value": "345060083",
+          "cachedResultUrl": "https://analytics.google.com/analytics/web/#/p345060083/",
+          "cachedResultName": "https://www.ep-reisen.de  – GA4"
+        },
+        "metricsGA4": {
+          "metricValues": [
+            {
+              "listName": "screenPageViews"
+            },
+            {},
+            {
+              "listName": "sessions"
+            },
+            {
+              "listName": "sessionsPerUser"
+            },
+            {
+              "listName": "other",
+              "name": "averageSessionDuration"
+            },
+            {
+              "listName": "other",
+              "name": "ecommercePurchases"
+            },
+            {
+              "listName": "other",
+              "name": "averagePurchaseRevenue"
+            },
+            {
+              "listName": "other",
+              "name": "purchaseRevenue"
+            }
+          ]
+        },
+        "dimensionsGA4": {
+          "dimensionValues": [
+            {}
+          ]
+        },
+        "additionalFields": {}
+      },
+      "id": "cca93ced-2953-46bd-8e0d-fb387d3cdf04",
+      "name": "Google Analytics Letzte 7 Tage",
+      "type": "n8n-nodes-base.googleAnalytics",
+      "position": [
+        688,
+        224
+      ],
+      "typeVersion": 2
+    },
+    {
+      "parameters": {
+        "fromEmail": "friedemann.schuetz@posteo.de",
+        "toEmail": "friedemann.schuetz@ep-reisen.de",
+        "subject": "Weekly Report: Google Analytics: Last 7 days",
+        "html": "={{ $json.message.content }}",
+        "options": {}
+      },
+      "id": "4c0d490a-13f0-4998-ac0a-5bcd91ff7c44",
+      "name": "Send Email",
+      "type": "n8n-nodes-base.emailSend",
+      "position": [
+        2640,
+        0
+      ],
+      "typeVersion": 2.1,
+      "webhookId": "3bf2e59b-b538-4834-80a5-1452a889b353"
+    },
+    {
+      "parameters": {
+        "chatId": "1810565648",
+        "text": "={{ $json.message.content }}",
+        "additionalFields": {}
+      },
+      "id": "c8ff4c42-0d72-4ad7-935d-771dbe6a20be",
+      "name": "Telegram",
+      "type": "n8n-nodes-base.telegram",
+      "position": [
+        2640,
+        352
+      ],
+      "typeVersion": 1.2,
+      "webhookId": "2618e60a-56ad-4d7d-b3fa-f27293e90b41"
+    },
+    {
+      "parameters": {
+        "modelId": {
+          "__rl": true,
+          "mode": "list",
+          "value": "gpt-4o-mini",
+          "cachedResultName": "GPT-4O-MINI"
+        },
+        "messages": {
+          "values": [
+            {
+              "content": "=Convert the following text from HTML to normal text:\n\n{{ $json.message.content }}\n\nPlease format the table so that each metric is a separate paragraph!\n\nExample:\n\nTotal views: xx.xxx\nTotal views previous year: xx,xxx\nDifference: x.xx %\n\nTotal users: xx,xxx\nTotal users previous year: xx,xxx\nDifference: -x.xx %"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "id": "2b4b9207-130c-42ef-b6d8-953b64809b83",
+      "name": "Processing for Telegram",
+      "type": "@n8n/n8n-nodes-langchain.openAi",
+      "position": [
+        2288,
+        352
+      ],
+      "typeVersion": 1.7
+    },
+    {
+      "parameters": {},
+      "id": "76697ecd-0395-4c4a-90b3-6bd5d7f04104",
+      "name": "Calculator",
+      "type": "@n8n/n8n-nodes-langchain.toolCalculator",
+      "position": [
+        2368,
+        224
+      ],
+      "typeVersion": 1
+    },
+    {
+      "parameters": {
+        "propertyId": {
+          "__rl": true,
+          "mode": "list",
+          "value": "345060083",
+          "cachedResultUrl": "https://analytics.google.com/analytics/web/#/p345060083/",
+          "cachedResultName": "https://www.ep-reisen.de  – GA4"
+        },
+        "dateRange": "custom",
+        "startDate": "={{ $json.startDate }}",
+        "endDate": "={{ $json.endDate }}",
+        "metricsGA4": {
+          "metricValues": [
+            {
+              "listName": "screenPageViews"
+            },
+            {},
+            {
+              "listName": "sessions"
+            },
+            {
+              "listName": "sessionsPerUser"
+            },
+            {
+              "listName": "other",
+              "name": "averageSessionDuration"
+            },
+            {
+              "listName": "other",
+              "name": "ecommercePurchases"
+            },
+            {
+              "listName": "other",
+              "name": "averagePurchaseRevenue"
+            },
+            {
+              "listName": "other",
+              "name": "purchaseRevenue"
+            }
+          ]
+        },
+        "dimensionsGA4": {
+          "dimensionValues": [
+            {}
+          ]
+        },
+        "additionalFields": {}
+      },
+      "id": "dc2976a5-b62f-4303-a993-c47b9521bb53",
+      "name": "Google Analytics: Past 7 days of the previous year",
+      "type": "n8n-nodes-base.googleAnalytics",
+      "position": [
+        1632,
+        224
+      ],
+      "typeVersion": 2
+    },
+    {
+      "parameters": {
+        "fieldsToSummarize": {
+          "values": [
+            {
+              "aggregation": "sum",
+              "field": "Aufrufe"
+            },
+            {
+              "aggregation": "sum",
+              "field": "Nutzer"
+            },
+            {
+              "aggregation": "sum",
+              "field": "Sitzungen"
+            },
+            {
+              "aggregation": "average",
+              "field": "Sitzungen pro Nutzer"
+            },
+            {
+              "aggregation": "average",
+              "field": "Sitzungsdauer"
+            },
+            {
+              "aggregation": "sum",
+              "field": "Käufe"
+            },
+            {
+              "aggregation": "average",
+              "field": "Revenue pro Kauf"
+            },
+            {
+              "aggregation": "sum",
+              "field": "Revenue"
+            },
+            {
+              "field": "date"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "id": "f69e3cc7-24ec-46e4-8fbc-f70d39620e9c",
+      "name": "Summarize Data",
+      "type": "n8n-nodes-base.summarize",
+      "position": [
+        1152,
+        224
+      ],
+      "typeVersion": 1
+    },
+    {
+      "parameters": {
+        "fieldsToSummarize": {
+          "values": [
+            {
+              "aggregation": "sum",
+              "field": "Aufrufe"
+            },
+            {
+              "aggregation": "sum",
+              "field": "Nutzer"
+            },
+            {
+              "aggregation": "sum",
+              "field": "Sitzungen"
+            },
+            {
+              "aggregation": "average",
+              "field": "Sitzungen pro Nutzer"
+            },
+            {
+              "aggregation": "average",
+              "field": "Sitzungsdauer"
+            },
+            {
+              "aggregation": "sum",
+              "field": "Käufe"
+            },
+            {
+              "aggregation": "average",
+              "field": "Revenue pro Kauf"
+            },
+            {
+              "aggregation": "sum",
+              "field": "Revenue"
+            },
+            {
+              "field": "date"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "id": "0320c5e9-6000-488b-a4ed-543d22009ee4",
+      "name": "Summarize Data1",
+      "type": "n8n-nodes-base.summarize",
+      "position": [
+        2000,
+        224
+      ],
+      "typeVersion": 1
+    },
+    {
+      "parameters": {
+        "jsCode": "return {\n // Berechnung des Startdatums: Vorjahr, gleiche Woche, 7 Tage zurück\n startDate: (() => {\n const date = new Date();\n date.setFullYear(date.getFullYear() - 1); // Zurück ins Vorjahr\n date.setDate(date.getDate() - 7); // 7 Tage zurück\n return date.toISOString().split('T')[0];\n })(),\n \n // Berechnung des Enddatums: Vorjahr, heutiges Datum\n endDate: (() => {\n const date = new Date();\n date.setFullYear(date.getFullYear() - 1); // Zurück ins Vorjahr\n return date.toISOString().split('T')[0];\n })(),\n};\n"
+      },
+      "id": "2b9c5fae-6aa3-4f8c-867d-3883fd4bab0b",
+      "name": "Calculation same period previous year",
+      "type": "n8n-nodes-base.code",
+      "position": [
+        1392,
+        224
+      ],
+      "typeVersion": 2
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "9c2f8b9a-e964-49a0-8837-efb0dfd7bcae",
+              "name": "Aufrufe",
+              "type": "number",
+              "value": "={{ $json.screenPageViews }}"
+            },
+            {
+              "id": "8b524518-1268-4971-b5c9-ae7da09d94f9",
+              "name": "Nutzer",
+              "type": "number",
+              "value": "={{ $json.totalUsers }}"
+            },
+            {
+              "id": "ca7279b9-c643-425f-aa99-cb17146e9994",
+              "name": "Sitzungen",
+              "type": "number",
+              "value": "={{ $json.sessions }}"
+            },
+            {
+              "id": "591288f7-e8cf-445e-872a-5b83f997b825",
+              "name": "Sitzungen pro Nutzer",
+              "type": "number",
+              "value": "={{ $json.sessionsPerUser }}"
+            },
+            {
+              "id": "dc1a43da-3f3a-4dca-bbde-904222d7f693",
+              "name": "Sitzungsdauer",
+              "type": "number",
+              "value": "={{ $json.averageSessionDuration }}"
+            },
+            {
+              "id": "eac0b53e-c452-40b8-92bc-8af8ea349984",
+              "name": "=Käufe",
+              "type": "number",
+              "value": "={{ $json.ecommercePurchases }}"
+            },
+            {
+              "id": "b96439be-189d-4ebe-b49e-d5c31fefe9f0",
+              "name": "Revenue pro Kauf",
+              "type": "number",
+              "value": "={{ $json.averagePurchaseRevenue }}"
+            },
+            {
+              "id": "94835d43-2fc8-49c0-97f0-6f0f8699337a",
+              "name": "Revenue",
+              "type": "number",
+              "value": "={{ $json.purchaseRevenue }}"
+            },
+            {
+              "id": "d70f8138-3b84-4b88-a98f-eb929e1cc29a",
+              "name": "date",
+              "type": "string",
+              "value": "={{ $json.date }}"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "id": "ac32e012-a16a-4751-b236-d65864c6456d",
+      "name": "Assign data",
+      "type": "n8n-nodes-base.set",
+      "position": [
+        928,
+        224
+      ],
+      "typeVersion": 3.4
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "9c2f8b9a-e964-49a0-8837-efb0dfd7bcae",
+              "name": "Aufrufe",
+              "type": "number",
+              "value": "={{ $json.screenPageViews }}"
+            },
+            {
+              "id": "8b524518-1268-4971-b5c9-ae7da09d94f9",
+              "name": "Nutzer",
+              "type": "number",
+              "value": "={{ $json.totalUsers }}"
+            },
+            {
+              "id": "ca7279b9-c643-425f-aa99-cb17146e9994",
+              "name": "Sitzungen",
+              "type": "number",
+              "value": "={{ $json.sessions }}"
+            },
+            {
+              "id": "591288f7-e8cf-445e-872a-5b83f997b825",
+              "name": "Sitzungen pro Nutzer",
+              "type": "number",
+              "value": "={{ $json.sessionsPerUser }}"
+            },
+            {
+              "id": "dc1a43da-3f3a-4dca-bbde-904222d7f693",
+              "name": "Sitzungsdauer",
+              "type": "number",
+              "value": "={{ $json.averageSessionDuration }}"
+            },
+            {
+              "id": "eac0b53e-c452-40b8-92bc-8af8ea349984",
+              "name": "=Käufe",
+              "type": "number",
+              "value": "={{ $json.ecommercePurchases }}"
+            },
+            {
+              "id": "b96439be-189d-4ebe-b49e-d5c31fefe9f0",
+              "name": "Revenue pro Kauf",
+              "type": "number",
+              "value": "={{ $json.averagePurchaseRevenue }}"
+            },
+            {
+              "id": "94835d43-2fc8-49c0-97f0-6f0f8699337a",
+              "name": "Revenue",
+              "type": "number",
+              "value": "={{ $json.purchaseRevenue }}"
+            },
+            {
+              "id": "dd8255c6-65b1-41ce-b596-70c09108d6e2",
+              "name": "=date",
+              "type": "string",
+              "value": "={{ $json.date }}"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "id": "06e44af0-49d6-47bd-8c93-e1b4fa8d1c33",
+      "name": "Assign data1",
+      "type": "n8n-nodes-base.set",
+      "position": [
+        1824,
+        224
+      ],
+      "typeVersion": 3.4
+    },
+    {
+      "parameters": {
+        "content": "Welcome to my Google Analytics Weekly Report Workflow!\n\nThis workflow has the following sequence:\n\n1. time trigger (e.g. every Monday at 7 a.m.)\n2. retrieval of Google Analytics data from the last 7 days\n3. assignment and summary of the data\n4. retrieval of Google Analytics data from the last 7 days of the previous year\n5. allocation and summary of the data\n6. preparation in tabular form and brief analysis by AI.\n7. sending the report as an email\n8. preparation in short form by AI for Telegram (optional)\n9. sending as Telegram message.\n\nThe following accesses are required for the workflow:\n- Google Analytics (via Google Analytics API): https://docs.n8n.io/integrations/builtin/credentials/google/\n- AI API access (e.g. via OpenAI, Anthropic, Google or Ollama)\n- SMTP access data (for sending the mail)\n- Telegram access data (optional for sending as Telegram message): https://docs.n8n.io/integrations/builtin/credentials/telegram/\n\nYou can contact me via LinkedIn, if you have any questions: https://www.linkedin.com/in/friedemann-schuetz",
+        "height": 560,
+        "width": 440
+      },
+      "id": "363b7b84-c86c-47da-bd0b-2de189f0e2ce",
+      "name": "Sticky Note",
+      "type": "n8n-nodes-base.stickyNote",
+      "position": [
+        0,
+        0
+      ],
+      "typeVersion": 1
+    },
+    {
+      "parameters": {
+        "modelId": {
+          "__rl": true,
+          "mode": "list",
+          "value": "gpt-4o",
+          "cachedResultName": "GPT-4O"
+        },
+        "messages": {
+          "values": [
+            {
+              "content": "=Please analyze the following data and output the results in tabular form:\n\n| Metrics | Last 7 days | Previous year | Percentage change |\n|-------------------------------|---------------|---------|\n| Total page views | {{ $('Summarize Data').item.json.sum_Aufrufe }} | {{ $('Summarize Data1').item.json.sum_Aufrufe }} | Percentage change |\n| total users | {{ $('Summarize Data').item.json.sum_Nutzer }} | {{ $('Summarize Data1').item.json.sum_Nutzer }} | Percentage change |\n| Total sessions | {{ $('Summarize Data').item.json.sum_Sitzungen }} | {{ $('Summarize Data1').item.json.sum_Sitzungen }} | Percentage change |\n| Average sessions/user | {{ $('Summarize Data').item.json.average_Sitzungen_pro_Nutzer }} | {{ $('Summarize Data1').item.json.average_Sitzungen_pro_Nutzer }} | Percentage change |\n| Average session duration | {{ $('Summarize Data').item.json.average_Sitzungsdauer }} | {{ $('Summarize Data1').item.json.average_Sitzungsdauer }} | Percentage change |\n| Total purchases | {{ $('Summarize Data').item.json['sum_Käufe'] }} | {{ $('Summarize Data1').item.json['sum_Käufe'] }} | Percentage change |\n| Average revenue/purchase | {{ $('Summarize Data').item.json.average_Revenue_pro_Kauf }} | {{ $('Summarize Data1').item.json.average_Revenue_pro_Kauf }} | Percentage change |\n| Total revenue | {{ $('Summarize Data').item.json.sum_Revenue }} | {{ $('Summarize Data1').item.json.sum_Revenue }} | Percentage change |\n\nFormat for numbers:\n- Dot (.) for numbers in thousands (e.g. 4,000)\n- Comma (,) for decimal numbers (e.g. 3.4)\n- Conversion of average session duration in minutes instead of seconds\n- Average turnover/purchase and total turnover in €\n\nPlease write a short summary of the analyzed data above the table (in a maximum of 3 sentences!)\n\nPlease format to a sleek and modern HTML format so that the result can be sent as HTML mail!\n\nStructure of the e-mail:\n\n“Hello! Here is the Weekly Report: Google Analytics of the last 7 days!\n[Summary]\n[Table]”"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "id": "97dc262b-e798-40ee-a183-dd1937ffbb2d",
+      "name": "Processing for email",
+      "type": "@n8n/n8n-nodes-langchain.openAi",
+      "position": [
+        2288,
+        0
+      ],
+      "typeVersion": 1.7
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "Calculator": {
+      "ai_tool": [
+        [
+          {
+            "node": "Processing for email",
+            "type": "ai_tool",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Assign data": {
+      "main": [
+        [
+          {
+            "node": "Summarize Data",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Assign data1": {
+      "main": [
+        [
+          {
+            "node": "Summarize Data1",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Summarize Data": {
+      "main": [
+        [
+          {
+            "node": "Calculation same period previous year",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Summarize Data1": {
+      "main": [
+        [
+          {
+            "node": "Processing for email",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Schedule Trigger": {
+      "main": [
+        [
+          {
+            "node": "Google Analytics Letzte 7 Tage",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Processing for email": {
+      "main": [
+        [
+          {
+            "node": "Send Email",
+            "type": "main",
+            "index": 0
+          },
+          {
+            "node": "Processing for Telegram",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Processing for Telegram": {
+      "main": [
+        [
+          {
+            "node": "Telegram",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Google Analytics Letzte 7 Tage": {
+      "main": [
+        [
+          {
+            "node": "Assign data",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Calculation same period previous year": {
+      "main": [
+        [
+          {
+            "node": "Google Analytics: Past 7 days of the previous year",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Google Analytics: Past 7 days of the previous year": {
+      "main": [
+        [
+          {
+            "node": "Assign data1",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1",
+    "binaryMode": "separate"
+  },
+  "versionId": "5ba21538-40ac-44a6-852c-9039b7cc602c",
+  "meta": {
+    "instanceId": "8423ef9354615071201f014b4e3db4a1a01808210ebfcdbebc34dd0494c0064b"
+  },
+  "id": "Ns9oSaDxiluagpnn",
+  "tags": []
+}

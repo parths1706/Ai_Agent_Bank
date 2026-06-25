@@ -1,0 +1,206 @@
+{
+  "name": "Automated URL Phishing & Threat Analysis",
+  "nodes": [
+    {
+      "parameters": {
+        "workflowId": {
+          "__rl": true,
+          "mode": "list",
+          "value": "I0nUORqYTwDFZa51",
+          "cachedResultName": "Get Real-Time Security Insights with NixGuard RAG and Wazuh Integration"
+        },
+        "workflowInputs": {
+          "value": {},
+          "schema": [],
+          "mappingMode": "passThrough",
+          "matchingColumns": [],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": true
+        },
+        "options": {}
+      },
+      "id": "11fff085-a080-4785-937d-96c393c5bdc5",
+      "name": "Execute NixGuard & Wazuh Workflow",
+      "type": "n8n-nodes-base.executeWorkflow",
+      "position": [
+        80,
+        448
+      ],
+      "typeVersion": 1.2
+    },
+    {
+      "parameters": {
+        "values": {
+          "string": [
+            {
+              "name": "ai_summary",
+              "value": "={{ $json.output }}"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "id": "03b9d0d3-c24a-4c0a-a639-087f34914748",
+      "name": "Format NixGuard AI Summary & Wazuh Insights",
+      "type": "n8n-nodes-base.set",
+      "position": [
+        304,
+        448
+      ],
+      "typeVersion": 2
+    },
+    {
+      "parameters": {
+        "authentication": "oAuth2",
+        "text": "=🚨 *NixGuard IP Analysis* 🚨\n\n*AI Summary:*\n{{ $json.ai_summary }}",
+        "otherOptions": {}
+      },
+      "id": "08a7fa53-d195-406f-ad9e-22960235d87c",
+      "name": "(Optional) Send Slack Alert for High-Risk Events",
+      "type": "n8n-nodes-base.slack",
+      "position": [
+        544,
+        448
+      ],
+      "webhookId": "292c465e-1f1e-4c22-9947-ccffafbf45e2",
+      "typeVersion": 2,
+      "disabled": true
+    },
+    {
+      "parameters": {
+        "path": "e74aeb1a-0659-4a89-8ede-17bb9fdbe317",
+        "options": {}
+      },
+      "id": "e67bc79e-d636-4e65-9131-340c3cdf2988",
+      "name": "Webhook Trigger\n(REAL-WORLD USE)1",
+      "type": "n8n-nodes-base.webhook",
+      "active": false,
+      "position": [
+        -144,
+        688
+      ],
+      "webhookId": "e74aeb1a-0659-4a89-8ede-17bb9fdbe317",
+      "typeVersion": 1
+    },
+    {
+      "parameters": {
+        "values": {
+          "string": [
+            {
+              "name": "apiKey",
+              "value": "PASTE_YOUR_NIXGUARD_API_KEY_HERE"
+            },
+            {
+              "name": "chatInput",
+              "value": "Scan this url for me: https://thenex.world"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "id": "ca9c108c-630e-401e-a8e4-c0ca563b2d01",
+      "name": "Set API Key & Initial Prompt",
+      "type": "n8n-nodes-base.set",
+      "position": [
+        -144,
+        448
+      ],
+      "typeVersion": 2
+    },
+    {
+      "parameters": {
+        "content": "### ⚡️ Next Steps: Automate Your SOC/IR Process\n\nThis workflow delivers actionable intelligence. The `Set` node formats the powerful insights from NixGuard and Wazuh, ready to fuel your SOAR playbooks.\n\nFrom here, you can automate your entire security response:\n- 🚨 **Enable the Slack Node**: Add your credentials to immediately start receiving alerts.\n- 🎟️ **Create Jira Tickets**: Add a Jira node to automatically create an incident ticket for high-risk events.\n- 📊 **Log Results**: Connect a Google Sheets or database node to log every analysis for auditing and reporting.\n- 🛡️ **Trigger Remediation**: Connect another `Execute Workflow` node to a workflow that blocks the malicious IP on your firewall.",
+        "height": 380,
+        "width": 520,
+        "color": 7
+      },
+      "id": "912e1699-a585-4c9d-bf51-6d52b5f48353",
+      "name": "Next Steps: Automate Response2",
+      "type": "n8n-nodes-base.stickyNote",
+      "position": [
+        304,
+        672
+      ],
+      "typeVersion": 1
+    },
+    {
+      "parameters": {
+        "content": "### 🎯 Workflow Overview: The Dispatcher\n\nThis workflow acts as a **Dispatcher**. Its only job is to provide an input (like an IP address) and an API key to trigger your main, more complex analysis workflow.\n\nThis powerful pattern allows you to build your core NixGuard & Wazuh analysis logic once and then trigger it from many different sources (webhooks, other workflows, schedules, etc.).\n\n**Why use this pattern?**\n- **Reusable Logic**: Build your complex analysis once and call it from anywhere.\n- **Simplicity & Focus**: This workflow handles the *when* and *how* of starting the job, while the main workflow handles the *what*.\n\n---\n**Learn more about NixGuard:** https://thenex.world\n\n**Tags:** `IP Analysis`, `Threat Intelligence`, `Wazuh`, `SOAR`, `SOC`, `NixGuard`, `Free`, `AI`, `Incident Response`, `Cybersecurity`, `Automation`, `SIEM`",
+        "height": 440,
+        "width": 540,
+        "color": 7
+      },
+      "id": "56dbc0c2-df05-4415-827a-20d906d71cdb",
+      "name": "Workflow Overview2",
+      "type": "n8n-nodes-base.stickyNote",
+      "position": [
+        -784,
+        448
+      ],
+      "typeVersion": 1
+    },
+    {
+      "parameters": {
+        "content": "### ⚙️ Critical Setup: Go Live in 2 Steps\n\nThis template is a 'dispatcher' and requires two actions to function correctly.\n\n1️⃣ **Add Your API Key:**\n   - Click the blue **`Set API Key & Initial Prompt`** node.\n   - In the `apiKey` field, replace the placeholder with your actual NixGuard API key.\n\n2️⃣ **Connect the Main Workflow:**\n   - Click the **`Execute NixGuard & Wazuh Workflow`** node.\n   - In the `Workflow` field, select your main `Get Real-Time Security Insights...` workflow from the list.\n\n---\n*Don't have the main workflow yet? You'll need to create or import it first. Don't have a key? Get one for free at [thenex.world/security/subscribe](https://thenex.world/security/subscribe)*\n\n   - **Don't have the main workflow yet?** Get it here:\n   https://n8n.io/workflows/4693-get-real-time-security-insights-with-nixguard-rag-and-wazuh-integration/",
+        "height": 440,
+        "width": 560,
+        "color": 7
+      },
+      "id": "fef5c339-be30-4d5f-87af-129a5354410a",
+      "name": "Setup Instructions2",
+      "type": "n8n-nodes-base.stickyNote",
+      "position": [
+        -144,
+        -80
+      ],
+      "typeVersion": 1
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "Set API Key & Initial Prompt": {
+      "main": [
+        [
+          {
+            "node": "Execute NixGuard & Wazuh Workflow",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Execute NixGuard & Wazuh Workflow": {
+      "main": [
+        [
+          {
+            "node": "Format NixGuard AI Summary & Wazuh Insights",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Format NixGuard AI Summary & Wazuh Insights": {
+      "main": [
+        [
+          {
+            "node": "(Optional) Send Slack Alert for High-Risk Events",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1",
+    "binaryMode": "separate"
+  },
+  "versionId": "e32a650f-1c7c-4130-b9f9-02f0dcab760b",
+  "meta": {
+    "instanceId": "8423ef9354615071201f014b4e3db4a1a01808210ebfcdbebc34dd0494c0064b"
+  },
+  "id": "e56HY9Br1tvuvngf",
+  "tags": []
+}

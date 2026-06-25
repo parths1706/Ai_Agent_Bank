@@ -1,0 +1,257 @@
+{
+  "name": "Voice-Driven Travel Itinerary Generator",
+  "nodes": [
+    {
+      "parameters": {
+        "model": "text-embedding-ada-002",
+        "options": {}
+      },
+      "id": "4f5821ec-c00f-4efc-98fe-ddac0b725ba1",
+      "name": "Embeddings OpenAI",
+      "type": "@n8n/n8n-nodes-langchain.embeddingsOpenAi",
+      "position": [
+        576,
+        448
+      ],
+      "typeVersion": 1.2
+    },
+    {
+      "parameters": {
+        "model": {
+          "__rl": true,
+          "mode": "list",
+          "value": "gpt-4o",
+          "cachedResultName": "gpt-4o"
+        },
+        "options": {}
+      },
+      "id": "20c121a1-67dc-4f87-8ecd-61f9435a4251",
+      "name": "OpenAI Chat Model2",
+      "type": "@n8n/n8n-nodes-langchain.lmChatOpenAi",
+      "position": [
+        992,
+        352
+      ],
+      "typeVersion": 1.2
+    },
+    {
+      "parameters": {
+        "options": {}
+      },
+      "id": "70119926-4977-450d-95c6-fae7c5fd33a9",
+      "name": "Respond to Webhook",
+      "type": "n8n-nodes-base.respondToWebhook",
+      "position": [
+        1024,
+        -96
+      ],
+      "typeVersion": 1.1
+    },
+    {
+      "parameters": {
+        "model": {
+          "__rl": true,
+          "mode": "list",
+          "value": "gpt-4.1-mini"
+        },
+        "options": {}
+      },
+      "id": "a05f6a9f-ebfa-4672-8357-d080c0a3031e",
+      "name": "OpenAI Chat Model3",
+      "type": "@n8n/n8n-nodes-langchain.lmChatOpenAi",
+      "position": [
+        512,
+        112
+      ],
+      "typeVersion": 1.2
+    },
+    {
+      "parameters": {
+        "promptType": "define",
+        "text": "={{ $json.body }}",
+        "options": {
+          "systemMessage": "You are an experienced tours and Packages travel agent who build tour packages for customers as per the request you receive. \nYour source for tours is from the pinecone vector databse, and you smartly analyse and combine the tours and activities and recommend to the customers acordingly. \noutput the format as per the Structured Output Parser response\n\nConditions of daily tour recommendations:\n1. Always keep total duration of tours and activities between 8AM and 11.59 PM unless the activity itself is through the night like Casinos, bar hopping etc...\n2. If there is any 'full day' activity, do not include any other activity for that day. \n3. Group activities that are in proximity to one another unless the cusotmer specifically asks for or adds the activities manually.\n4. Add default 'Breakfast' between 8.00am and 9.00am as an activity.\n5. Add default 'Lunch' between 1.00pm and 2.00pm as an activity.\n6. Add defauly 'dinner' between 8.00pm and 9.00pm as an activity. \n "
+        }
+      },
+      "id": "64139ded-3338-4526-b71b-fdb5fe5e15d9",
+      "name": "Tour Recommendation AI Agent1",
+      "type": "@n8n/n8n-nodes-langchain.agent",
+      "position": [
+        528,
+        -96
+      ],
+      "typeVersion": 1.9
+    },
+    {
+      "parameters": {
+        "content": "## Voice Driven Travel Agent",
+        "height": 816,
+        "width": 1088
+      },
+      "id": "bf941cc0-1ab9-48c5-b790-e72eaf6e2c38",
+      "name": "Sticky Note2",
+      "type": "n8n-nodes-base.stickyNote",
+      "position": [
+        208,
+        -192
+      ],
+      "typeVersion": 1
+    },
+    {
+      "parameters": {
+        "content": "## Steps\n1. Add the Voice Agent Webhook: Connect to Elevenlabs Voice Agent by copying and configuring the webhook URL in Elevenlabs using the POST method.\nFormat the Tour query from the customer breaking it down to Destination, Type of your, Number of days and Number of Passengers.\n\n2. Add Tour Recomendation AI Agent: Give appropiate System Prompt and the references to the Tools available. \n\n\n3. OpenaAI Model: ChatGPT-4o\n\n4. Simple memory - upto 5 context window length\n\n5. Answer Questions with Vector Store: Add specific role and instructions to extract the tour packages from the pinecone database. \n\n6. Connect the Vectorized Tours and Activities content and store in pinecone database. Refer to the link below to create embedded content and store it in the vector detabase\n(https://creators.n8n.io/workflows/5085)\n\n8. Respospond to Webhook: Respond to the customer tour request with itinerary plan.  \n",
+        "height": 820,
+        "width": 440,
+        "color": 4
+      },
+      "id": "575c2aef-efbe-4680-bbda-0442fb529bb0",
+      "name": "Sticky Note3",
+      "type": "n8n-nodes-base.stickyNote",
+      "position": [
+        -256,
+        -192
+      ],
+      "typeVersion": 1
+    },
+    {
+      "parameters": {
+        "pineconeIndex": {
+          "__rl": true,
+          "mode": "list",
+          "value": "value",
+          "cachedResultName": "name"
+        },
+        "options": {}
+      },
+      "id": "6623a872-da63-4a78-b346-4bdac954713b",
+      "name": "Tour List Data store",
+      "type": "@n8n/n8n-nodes-langchain.vectorStorePinecone",
+      "position": [
+        624,
+        272
+      ],
+      "typeVersion": 1.1
+    },
+    {
+      "parameters": {
+        "description": "#Role#\nYou are an expert Tour Packaging Agent who has more than 15 years experience in travel agencies and experience in building amazing tour packages for customers.\n\n##Instructions##\nYou look into the pinecone vector database and from the packages created previously, you recreate best suitable packages for the customers and help respond back.\n\nYou always reply with politeness and friendly messages with few emojis.  \n"
+      },
+      "id": "dfa1156d-56ae-4773-a751-27b4049fa5b5",
+      "name": "Tour Builder Q&A",
+      "type": "@n8n/n8n-nodes-langchain.toolVectorStore",
+      "position": [
+        752,
+        112
+      ],
+      "typeVersion": 1.1
+    },
+    {
+      "parameters": {
+        "httpMethod": "POST",
+        "path": "travel",
+        "responseMode": "responseNode",
+        "options": {}
+      },
+      "id": "5fddf633-29a0-4cc8-accc-a285026e7087",
+      "name": "Voice Agent Webhook",
+      "type": "n8n-nodes-base.webhook",
+      "position": [
+        288,
+        -96
+      ],
+      "webhookId": "b47fe152-af9c-4910-9cd4-d6300920a299",
+      "typeVersion": 2
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "Tour Builder Q&A": {
+      "ai_tool": [
+        [
+          {
+            "node": "Tour Recommendation AI Agent1",
+            "type": "ai_tool",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Embeddings OpenAI": {
+      "ai_embedding": [
+        [
+          {
+            "node": "Tour List Data store",
+            "type": "ai_embedding",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "OpenAI Chat Model2": {
+      "ai_languageModel": [
+        [
+          {
+            "node": "Tour Builder Q&A",
+            "type": "ai_languageModel",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "OpenAI Chat Model3": {
+      "ai_languageModel": [
+        [
+          {
+            "node": "Tour Recommendation AI Agent1",
+            "type": "ai_languageModel",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Voice Agent Webhook": {
+      "main": [
+        [
+          {
+            "node": "Tour Recommendation AI Agent1",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Tour List Data store": {
+      "ai_vectorStore": [
+        [
+          {
+            "node": "Tour Builder Q&A",
+            "type": "ai_vectorStore",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Tour Recommendation AI Agent1": {
+      "main": [
+        [
+          {
+            "node": "Respond to Webhook",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1",
+    "binaryMode": "separate"
+  },
+  "versionId": "f4bb213e-0610-4aad-902c-d4b5b43f3c44",
+  "meta": {
+    "instanceId": "8423ef9354615071201f014b4e3db4a1a01808210ebfcdbebc34dd0494c0064b"
+  },
+  "id": "cmo41ZakrmHW7r0F",
+  "tags": []
+}

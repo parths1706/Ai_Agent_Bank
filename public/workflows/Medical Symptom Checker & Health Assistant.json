@@ -1,0 +1,577 @@
+{
+  "name": "Medical Symptom Checker & Health Assistant",
+  "nodes": [
+    {
+      "parameters": {
+        "content": "## 🏥 AI HEALTH ASSISTANT\n\n**IMPORTANT DISCLAIMER:**\nThis tool provides general health information only and is NOT a substitute for professional medical advice, diagnosis, or treatment. Always consult qualified healthcare providers for medical concerns.\n\n### ✨ Features:\n• Symptom analysis & information\n• General health guidance\n• Medicine reminders\n• Appointment scheduling hints\n• Emergency detection\n• Multi-language support\n• Privacy-first design\n\n### 🎯 Use Cases:\n• Initial symptom research\n• Health education\n• Medication tracking\n• Wellness tips\n• Pre-appointment preparation",
+        "height": 460,
+        "width": 400
+      },
+      "id": "886f217a-1976-4232-94ca-32b70bb5d32a",
+      "name": "Sticky Note",
+      "type": "n8n-nodes-base.stickyNote",
+      "position": [
+        0,
+        0
+      ],
+      "typeVersion": 1
+    },
+    {
+      "parameters": {
+        "content": "## ⚠️ SAFETY PROTOCOLS\n\n**Emergency Detection:**\n• Chest pain → Call 911\n• Breathing difficulty → Call 911\n• Stroke symptoms → Call 911\n• Severe bleeding → Call 911\n• Loss of consciousness → Call 911\n\n**Auto-Escalation:**\n• Detects emergency keywords\n• Provides emergency numbers\n• Refuses diagnosis\n• Recommends immediate care\n\n**Privacy:**\n• No data storage\n• Anonymous processing\n• HIPAA considerations\n• Encrypted transmission",
+        "height": 400,
+        "width": 320
+      },
+      "id": "d33cb018-6245-4863-84d5-5fa81413c28b",
+      "name": "Sticky Note1",
+      "type": "n8n-nodes-base.stickyNote",
+      "position": [
+        400,
+        0
+      ],
+      "typeVersion": 1
+    },
+    {
+      "parameters": {
+        "content": "## 📋 SYMPTOM CATEGORIES\n\n**Supported Areas:**\n\n**General:**\n• Fever & chills\n• Fatigue\n• Pain locations\n• Weight changes\n\n**Respiratory:**\n• Cough types\n• Breathing issues\n• Congestion\n\n**Digestive:**\n• Stomach pain\n• Nausea\n• Changes in habits\n\n**Mental Health:**\n• Stress levels\n• Sleep patterns\n• Mood changes\n\n**Skin:**\n• Rashes\n• Changes\n• Irritations",
+        "height": 420,
+        "width": 280
+      },
+      "id": "54fd2d1e-417e-4448-88a2-6e717ea0e3f8",
+      "name": "Sticky Note2",
+      "type": "n8n-nodes-base.stickyNote",
+      "position": [
+        752,
+        0
+      ],
+      "typeVersion": 1
+    },
+    {
+      "parameters": {
+        "content": "## 🔧 CONFIGURATION\n\n**Required Setup:**\n- [ ] OpenAI API key\n- [ ] Emergency contacts database\n- [ ] Disclaimer acceptance\n- [ ] Language settings\n\n**Optional:**\n- [ ] Medical database API\n- [ ] Translation service\n- [ ] SMS notifications\n- [ ] Healthcare provider API\n- [ ] Appointment systems\n\n**Compliance:**\n• Review local regulations\n• Add required disclaimers\n• Implement data retention\n• Audit logging",
+        "height": 380,
+        "width": 320
+      },
+      "id": "39a3d0eb-cfe1-4739-9a37-3c21fe37cc1b",
+      "name": "Sticky Note3",
+      "type": "n8n-nodes-base.stickyNote",
+      "position": [
+        0,
+        464
+      ],
+      "typeVersion": 1
+    },
+    {
+      "parameters": {
+        "content": "## 💬 EXAMPLE INTERACTIONS\n\n**User:** \"I have a headache for 3 days\"\n**Bot:** Provides general info about headaches, when to see doctor, self-care tips\n\n**User:** \"Chest pain can't breathe\"\n**Bot:** EMERGENCY - Call 911 immediately\n\n**User:** \"Remind me medications\"\n**Bot:** Sets up medication schedule\n\n**User:** \"Rash on arm, itchy\"\n**Bot:** General info about rashes, suggests pharmacist/doctor visit\n\n**User:** \"Feeling anxious lately\"\n**Bot:** Mental health resources, coping strategies, professional help info",
+        "height": 400,
+        "width": 350
+      },
+      "id": "e9135a44-e0a7-4e5f-bf42-3fd4051766fa",
+      "name": "Sticky Note4",
+      "type": "n8n-nodes-base.stickyNote",
+      "position": [
+        1104,
+        0
+      ],
+      "typeVersion": 1
+    },
+    {
+      "parameters": {
+        "content": "## 📊 FEATURES ROADMAP\n\n**Current:**\n✅ Symptom information\n✅ Emergency detection\n✅ General guidance\n✅ Multi-language\n\n**Planned:**\n🔄 Medicine interactions\n🔄 Appointment booking\n🔄 Health tracking\n🔄 Family profiles\n🔄 Wearable integration\n🔄 Telemedicine prep\n🔄 Insurance info\n🔄 Prescription reminders\n\n**Future:**\n🔮 AI health predictions\n🔮 Personalized wellness\n🔮 Medical record analysis",
+        "height": 420,
+        "width": 300
+      },
+      "id": "b41a5c6a-5dcc-4cb5-872f-95f4cdd22879",
+      "name": "Sticky Note5",
+      "type": "n8n-nodes-base.stickyNote",
+      "position": [
+        1504,
+        0
+      ],
+      "typeVersion": 1
+    },
+    {
+      "parameters": {
+        "httpMethod": "POST",
+        "path": "health-assistant",
+        "responseMode": "responseNode",
+        "options": {
+          "responseHeaders": {
+            "entries": [
+              {
+                "name": "Access-Control-Allow-Origin",
+                "value": "*"
+              },
+              {
+                "name": "X-Content-Type-Options",
+                "value": "nosniff"
+              }
+            ]
+          }
+        }
+      },
+      "id": "c218e923-a19c-45be-b310-66dba0209daf",
+      "name": "Health Query Webhook",
+      "type": "n8n-nodes-base.webhook",
+      "position": [
+        304,
+        608
+      ],
+      "webhookId": "b99f7a17-c9f1-47df-9517-785ac56d3b33",
+      "typeVersion": 1.1
+    },
+    {
+      "parameters": {},
+      "id": "c37030e6-c12b-4333-9de8-050234f9ab83",
+      "name": "Safety Check & Categorization",
+      "type": "n8n-nodes-base.code",
+      "position": [
+        512,
+        608
+      ],
+      "typeVersion": 2
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": false,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 1
+          },
+          "combinator": "and",
+          "conditions": [
+            {
+              "id": "c5528e99-6c2d-469e-aec6-ad5b07d5c8f1",
+              "operator": {
+                "type": "boolean",
+                "operation": "true",
+                "singleValue": true
+              },
+              "leftValue": "={{ $json.isEmergency }}",
+              "rightValue": true
+            }
+          ]
+        },
+        "options": {}
+      },
+      "id": "bd15519f-c9cb-4e94-85e2-bcf0c282bf4b",
+      "name": "Emergency Router",
+      "type": "n8n-nodes-base.if",
+      "position": [
+        704,
+        608
+      ],
+      "typeVersion": 2
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "emergency",
+              "name": "response",
+              "type": "string",
+              "value": "=🚨 EMERGENCY DETECTED 🚨\n\n**CALL EMERGENCY SERVICES IMMEDIATELY:**\n\n🇺🇸 USA: 911\n🇬🇧 UK: 999\n🇪🇺 EU: 112\n🇦🇺 Australia: 000\n\n**Your message suggests a medical emergency.**\n\nWhile waiting for help:\n1. Stay calm\n2. Don't drive yourself\n3. Unlock doors for paramedics\n4. Have medications list ready\n5. Call someone to be with you\n\n**This is an automated response. Get immediate medical help!**"
+            },
+            {
+              "id": "type",
+              "name": "responseType",
+              "type": "string",
+              "value": "emergency"
+            },
+            {
+              "id": "severity",
+              "name": "severity",
+              "type": "string",
+              "value": "critical"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "id": "5b6b36fb-c187-49e6-b356-c2bd2fc916ed",
+      "name": "Emergency Response",
+      "type": "n8n-nodes-base.set",
+      "position": [
+        912,
+        512
+      ],
+      "typeVersion": 3.4,
+      "onError": "continueRegularOutput"
+    },
+    {
+      "parameters": {
+        "modelId": {
+          "__rl": true,
+          "mode": "list",
+          "value": ""
+        },
+        "messages": {
+          "values": [
+            {
+              "content": "=You are a helpful health information assistant. You provide general health information and wellness guidance while being very careful to:\n\n1. NEVER diagnose conditions\n2. NEVER prescribe medications\n3. NEVER replace professional medical advice\n4. ALWAYS recommend consulting healthcare providers for medical concerns\n5. ALWAYS emphasize this is general information only\n\nYour responses should be:\n- Informative but cautious\n- Empathetic and supportive\n- Clear about limitations\n- Focused on general wellness\n- Encouraging professional consultation\n\nFor symptom queries:\n- Provide general information about possible causes\n- Suggest when to see a doctor\n- Offer comfort measures if appropriate\n- Never minimize serious symptoms\n\nFor medication queries:\n- Only provide general information\n- Emphasize consulting pharmacists/doctors\n- Never suggest specific dosages\n- Mention common side effects only generally\n\nAlways end with a disclaimer about seeking professional medical advice.",
+              "role": "system"
+            },
+            {
+              "content": "={{ $json.userInput }}\n\nContext:\n- Query Type: {{ $json.queryType }}\n- Language: {{ $json.language }}\n- Age Group: {{ $json.age }}\n\nPlease provide helpful general health information while being clear this is not medical advice."
+            }
+          ]
+        },
+        "options": {
+          "maxTokens": 1000,
+          "temperature": 0.3
+        }
+      },
+      "id": "0b1d52fa-440c-4161-8be3-45904aaf40fa",
+      "name": "Health Information AI",
+      "type": "@n8n/n8n-nodes-langchain.openAi",
+      "position": [
+        912,
+        704
+      ],
+      "typeVersion": 1,
+      "onError": "continueRegularOutput"
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": false,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 1
+          },
+          "combinator": "and",
+          "conditions": [
+            {
+              "id": "c5528e99-6c2d-469e-aec6-ad5b07d5c8f1",
+              "operator": {
+                "type": "boolean",
+                "operation": "true",
+                "singleValue": true
+              },
+              "leftValue": "={{ $json.error === undefined }}",
+              "rightValue": true
+            }
+          ]
+        },
+        "options": {}
+      },
+      "id": "28b62145-9cfc-47dd-9ca4-2919690a04a3",
+      "name": "Check AI Success",
+      "type": "n8n-nodes-base.if",
+      "position": [
+        1120,
+        704
+      ],
+      "typeVersion": 2
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "error_response",
+              "name": "response",
+              "type": "string",
+              "value": "=An unexpected error occurred while processing your health query. Please try again later or consult a healthcare professional directly. We apologize for the inconvenience."
+            },
+            {
+              "id": "error_type",
+              "name": "responseType",
+              "type": "string",
+              "value": "error"
+            },
+            {
+              "id": "error_severity",
+              "name": "severity",
+              "type": "string",
+              "value": "high"
+            },
+            {
+              "id": "error_disclaimer",
+              "name": "disclaimer",
+              "type": "string",
+              "value": "=⚕️ **Important Medical Disclaimer:**\nThis information is for educational purposes only and is not a substitute for professional medical advice, diagnosis, or treatment. Always seek the advice of your physician or other qualified health provider with any questions you may have regarding a medical condition."
+            },
+            {
+              "id": "error_resources",
+              "name": "resources",
+              "type": "string",
+              "value": "=📞 **Health Resources:**\n• Find a doctor: https://doctor.webmd.com/\n• Symptom checker: https://www.mayoclinic.org/symptom-checker/\n• Mental health: https://www.samhsa.gov/find-help/national-helpline\n• Poison control: 1-800-222-1222 (US)"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "id": "e1024288-d70e-48d2-b099-689520c9b5a3",
+      "name": "AI Error Handler",
+      "type": "n8n-nodes-base.set",
+      "position": [
+        1120,
+        800
+      ],
+      "typeVersion": 3.4,
+      "onError": "continueRegularOutput"
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "3d0292bc-0e07-4b55-9b7f-be0b417c2e05",
+              "name": "response",
+              "type": "string",
+              "value": "={{ $json.message.content }}"
+            },
+            {
+              "id": "e4e66a7a-1776-465b-865f-76666c5e3584",
+              "name": "responseType",
+              "type": "string",
+              "value": "={{ $('Safety Check & Categorization').item.json.queryType }}"
+            },
+            {
+              "id": "b2346867-40bb-4321-a3bd-59b948036dca",
+              "name": "disclaimer",
+              "type": "string",
+              "value": "=⚕️ **Important Medical Disclaimer:**\nThis information is for educational purposes only and is not a substitute for professional medical advice, diagnosis, or treatment. Always seek the advice of your physician or other qualified health provider with any questions you may have regarding a medical condition."
+            },
+            {
+              "id": "8f30e7de-3dcb-412f-bcd8-d8bbfff087fb",
+              "name": "resources",
+              "type": "string",
+              "value": "=📞 **Health Resources:**\n• Find a doctor: https://doctor.webmd.com/\n• Symptom checker: https://www.mayoclinic.org/symptom-checker/\n• Mental health: https://www.samhsa.gov/find-help/national-helpline\n• Poison control: 1-800-222-1222 (US)"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "id": "efb1ef37-1b42-40c6-85a2-e4eceb39ce60",
+      "name": "Format Health Response",
+      "type": "n8n-nodes-base.set",
+      "position": [
+        1312,
+        704
+      ],
+      "typeVersion": 3.4,
+      "onError": "continueRegularOutput"
+    },
+    {
+      "parameters": {
+        "mode": "combine",
+        "options": {}
+      },
+      "id": "cd9b2200-09b0-423f-ab51-c75ea425f61c",
+      "name": "Merge",
+      "type": "n8n-nodes-base.merge",
+      "position": [
+        1520,
+        608
+      ],
+      "typeVersion": 3
+    },
+    {
+      "parameters": {},
+      "id": "b62ffef6-22be-4f08-b0ae-7963ea307d28",
+      "name": "Compile Final Response",
+      "type": "n8n-nodes-base.code",
+      "position": [
+        1712,
+        608
+      ],
+      "typeVersion": 2
+    },
+    {
+      "parameters": {
+        "respondWith": "json",
+        "responseBody": "={{ JSON.stringify($json, null, 2) }}",
+        "options": {
+          "responseCode": 200,
+          "responseHeaders": {
+            "entries": [
+              {
+                "name": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "name": "X-Health-Disclaimer",
+                "value": "This is not medical advice"
+              }
+            ]
+          }
+        }
+      },
+      "id": "190544fa-d26c-4801-a747-6db765899cde",
+      "name": "Send Response",
+      "type": "n8n-nodes-base.respondToWebhook",
+      "position": [
+        1920,
+        608
+      ],
+      "typeVersion": 1.1
+    },
+    {
+      "parameters": {
+        "content": "## 📱 INTEGRATION OPTIONS\n\n**Channels:**\n• Web chat widget\n• WhatsApp Business\n• Telegram bot\n• SMS gateway\n• Voice assistants\n• Mobile apps\n\n**Healthcare Systems:**\n• EHR integration\n• Appointment APIs\n• Pharmacy systems\n• Insurance verification\n• Telemedicine platforms\n\n**Data Sources:**\n• Medical databases\n• Drug interaction APIs\n• Symptom databases\n• Provider directories",
+        "height": 400,
+        "width": 300
+      },
+      "id": "63ce1529-8ba2-4cc8-b8a7-aee83c070be8",
+      "name": "Sticky Note6",
+      "type": "n8n-nodes-base.stickyNote",
+      "position": [
+        1504,
+        464
+      ],
+      "typeVersion": 1
+    },
+    {
+      "parameters": {
+        "resource": "database"
+      },
+      "id": "b48daa7c-7038-4825-aed1-21ef64413f6e",
+      "name": "Audit Log (Optional)",
+      "type": "n8n-nodes-base.airtable",
+      "position": [
+        1712,
+        800
+      ],
+      "typeVersion": 2
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "Merge": {
+      "main": [
+        [
+          {
+            "node": "Compile Final Response",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Check AI Success": {
+      "main": [
+        [
+          {
+            "node": "Format Health Response",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "AI Error Handler",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Emergency Router": {
+      "main": [
+        [
+          {
+            "node": "Emergency Response",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Health Information AI",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Emergency Response": {
+      "main": [
+        [
+          {
+            "node": "Merge",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Health Query Webhook": {
+      "main": [
+        [
+          {
+            "node": "Safety Check & Categorization",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Health Information AI": {
+      "main": [
+        [
+          {
+            "node": "Check AI Success",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Compile Final Response": {
+      "main": [
+        [
+          {
+            "node": "Send Response",
+            "type": "main",
+            "index": 0
+          },
+          {
+            "node": "Audit Log (Optional)",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Format Health Response": {
+      "main": [
+        [
+          {
+            "node": "Merge",
+            "type": "main",
+            "index": 1
+          }
+        ]
+      ]
+    },
+    "Safety Check & Categorization": {
+      "main": [
+        [
+          {
+            "node": "Emergency Router",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1",
+    "binaryMode": "separate"
+  },
+  "versionId": "da139154-29de-4b77-87fd-d4c3495d4750",
+  "meta": {
+    "instanceId": "8423ef9354615071201f014b4e3db4a1a01808210ebfcdbebc34dd0494c0064b"
+  },
+  "id": "Jx1YR8xbkEwNfP66",
+  "tags": []
+}

@@ -1,0 +1,470 @@
+{
+  "name": "Track Shipments & Send Updates via WhatsApp",
+  "nodes": [
+    {
+      "parameters": {},
+      "id": "2f056f02-3f8d-4e59-a614-59d0fa6ef9e9",
+      "name": "Daily Trigger",
+      "type": "n8n-nodes-base.cron",
+      "position": [
+        -80,
+        624
+      ],
+      "typeVersion": 1
+    },
+    {
+      "parameters": {
+        "authentication": "serviceAccount",
+        "documentId": {
+          "__rl": true,
+          "mode": "id",
+          "value": "jko9876trde456yhn"
+        },
+        "sheetName": {
+          "__rl": true,
+          "mode": "id",
+          "value": "=iuhgt678io"
+        },
+        "combineFilters": "AND",
+        "options": {}
+      },
+      "id": "de7e1dbe-2507-460f-a255-dae4aab475cf",
+      "name": "Get Shipments List",
+      "type": "n8n-nodes-base.googleSheets",
+      "position": [
+        144,
+        624
+      ],
+      "typeVersion": 4
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 1
+          },
+          "combinator": "and",
+          "conditions": [
+            {
+              "id": "condition-1",
+              "operator": {
+                "type": "string",
+                "operation": "notEquals"
+              },
+              "leftValue": "={{ $json.status }}",
+              "rightValue": "delivered"
+            },
+            {
+              "id": "condition-2",
+              "operator": {
+                "type": "string",
+                "operation": "notEmpty"
+              },
+              "leftValue": "={{ $json.tracking_number }}",
+              "rightValue": ""
+            }
+          ]
+        },
+        "options": {}
+      },
+      "id": "7ff7eb97-69d2-4bc5-93a2-10fb8ccb3cff",
+      "name": "Filter Active Shipments",
+      "type": "n8n-nodes-base.filter",
+      "position": [
+        368,
+        624
+      ],
+      "typeVersion": 2
+    },
+    {
+      "parameters": {
+        "url": "https://track.delhivery.com/api/v1/packages/json/",
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpHeaderAuth",
+        "sendQuery": true,
+        "queryParameters": {
+          "parameters": [
+            {
+              "name": "waybill",
+              "value": "={{ $json.tracking_number }}"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "id": "384d9512-fdb4-4030-941f-8238db3f30c9",
+      "name": "Track via Delhivery",
+      "type": "n8n-nodes-base.httpRequest",
+      "position": [
+        800,
+        528
+      ],
+      "typeVersion": 4.2
+    },
+    {
+      "parameters": {
+        "url": "https://api-eu.dhl.com/track/shipments",
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpHeaderAuth",
+        "sendQuery": true,
+        "queryParameters": {
+          "parameters": [
+            {
+              "name": "trackingNumber",
+              "value": "={{ $json.tracking_number }}"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "id": "3f9d8bfb-91bb-45b3-900a-3f3ba0e420c8",
+      "name": "Track via DHL",
+      "type": "n8n-nodes-base.httpRequest",
+      "position": [
+        800,
+        720
+      ],
+      "typeVersion": 4.2
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 1
+          },
+          "combinator": "and",
+          "conditions": [
+            {
+              "id": "condition-1",
+              "operator": {
+                "type": "string",
+                "operation": "equals"
+              },
+              "leftValue": "={{ $json.courier }}",
+              "rightValue": "delhivery"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "id": "1c3e5ae1-e20c-481a-93c6-58e2805ed4ee",
+      "name": "Route by Courier",
+      "type": "n8n-nodes-base.if",
+      "position": [
+        592,
+        624
+      ],
+      "typeVersion": 2
+    },
+    {
+      "parameters": {
+        "jsCode": "// Parse tracking response and extract relevant information\nconst items = [];\n\nfor (const item of $input.all()) {\n  const trackingData = item.json;\n  \n  let status = 'unknown';\n  let location = '';\n  let lastUpdated = '';\n  let estimatedDelivery = '';\n  \n  // Parse Delhivery response\n  if (trackingData.ShipmentData && trackingData.ShipmentData.length > 0) {\n    const shipment = trackingData.ShipmentData[0];\n    status = shipment.Status?.Status || 'unknown';\n    location = shipment.Status?.StatusLocation || '';\n    lastUpdated = shipment.Status?.StatusDateTime || '';\n    estimatedDelivery = shipment.ExpectedDeliveryDate || '';\n  }\n  \n  // Parse DHL response\n  if (trackingData.shipments && trackingData.shipments.length > 0) {\n    const shipment = trackingData.shipments[0];\n    if (shipment.status) {\n      status = shipment.status.statusCode || 'unknown';\n      location = shipment.status.location || '';\n      lastUpdated = shipment.status.timestamp || '';\n    }\n  }\n  \n  // Normalize status values\n  const normalizedStatus = {\n    'Delivered': 'delivered',\n    'delivered': 'delivered',\n    'In Transit': 'in_transit',\n    'in_transit': 'in_transit',\n    'Out for Delivery': 'out_for_delivery',\n    'Picked up': 'picked_up',\n    'Exception': 'exception'\n  }[status] || 'in_transit';\n  \n  items.push({\n    json: {\n      tracking_number: item.json.tracking_number || '',\n      customer_email: item.json.customer_email || '',\n      customer_phone: item.json.customer_phone || '',\n      order_id: item.json.order_id || '',\n      current_status: normalizedStatus,\n      previous_status: item.json.status || '',\n      location: location,\n      last_updated: lastUpdated,\n      estimated_delivery: estimatedDelivery,\n      status_changed: (item.json.status !== normalizedStatus)\n    }\n  });\n}\n\nreturn items;"
+      },
+      "id": "7a3da5ae-656b-4745-9815-c4833e893e6f",
+      "name": "Parse Tracking Data",
+      "type": "n8n-nodes-base.code",
+      "position": [
+        1024,
+        624
+      ],
+      "typeVersion": 2
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 1
+          },
+          "combinator": "and",
+          "conditions": [
+            {
+              "id": "condition-1",
+              "operator": {
+                "type": "boolean",
+                "operation": "equals"
+              },
+              "leftValue": "={{ $json.status_changed }}",
+              "rightValue": true
+            }
+          ]
+        },
+        "options": {}
+      },
+      "id": "f5097c15-cc6d-4d00-a648-107419babbaf",
+      "name": "Check Status Change",
+      "type": "n8n-nodes-base.filter",
+      "position": [
+        1248,
+        624
+      ],
+      "typeVersion": 2
+    },
+    {
+      "parameters": {
+        "authentication": "serviceAccount",
+        "operation": "update",
+        "documentId": {
+          "__rl": true,
+          "mode": "id",
+          "value": "0iuhgy678o"
+        },
+        "sheetName": {
+          "__rl": true,
+          "mode": "id",
+          "value": "=09iuok"
+        },
+        "columns": {
+          "value": {},
+          "schema": [],
+          "mappingMode": "autoMapInputData",
+          "matchingColumns": [],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": false
+        },
+        "options": {}
+      },
+      "id": "3ff2e244-f583-4232-a177-7f343eae10ae",
+      "name": "Update Google Sheet",
+      "type": "n8n-nodes-base.googleSheets",
+      "position": [
+        1472,
+        432
+      ],
+      "typeVersion": 4
+    },
+    {
+      "parameters": {
+        "url": "https://api.whatsapp.com/send",
+        "sendBody": true,
+        "bodyParameters": {
+          "parameters": [
+            {
+              "name": "phone",
+              "value": "={{ $json.customer_phone }}"
+            },
+            {
+              "name": "text",
+              "value": "🚚 Shipment Update for Order #{{ $json.order_id }}\\n\\nTracking: {{ $json.tracking_number }}\\nStatus: {{ $json.current_status }}\\nLocation: {{ $json.location }}\\nLast Updated: {{ $json.last_updated }}\\n\\n{{ $json.estimated_delivery ? 'Estimated Delivery: ' + $json.estimated_delivery : '' }}\\n\\nThank you for choosing us! 📦"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "id": "46fa78c0-853d-49a5-b3a6-a393e01e1a07",
+      "name": "Send WhatsApp Update",
+      "type": "n8n-nodes-base.httpRequest",
+      "position": [
+        1472,
+        624
+      ],
+      "typeVersion": 4.2
+    },
+    {
+      "parameters": {
+        "fromEmail": "user@example.com",
+        "toEmail": "={{ $json.customer_email }}",
+        "subject": "Shipment Update - Order #{{ $json.order_id }}",
+        "options": {}
+      },
+      "id": "1850af05-d667-4b9d-aa0f-45a104104c5a",
+      "name": "Send Email Update",
+      "type": "n8n-nodes-base.emailSend",
+      "position": [
+        1472,
+        832
+      ],
+      "webhookId": "72e0400b-c0c8-4883-9a64-32bf9039a5ff",
+      "typeVersion": 2
+    },
+    {
+      "parameters": {
+        "jsCode": "// Log workflow execution summary\nconst processedItems = $input.all().length;\nconst updatedItems = $input.all().filter(item => item.json.status_changed).length;\n\nconsole.log(`Shipment Tracking Summary:`);\nconsole.log(`- Total shipments processed: ${processedItems}`);\nconsole.log(`- Shipments with status updates: ${updatedItems}`);\nconsole.log(`- Execution completed at: ${new Date().toISOString()}`);\n\nreturn [{\n  json: {\n    summary: {\n      processed: processedItems,\n      updated: updatedItems,\n      timestamp: new Date().toISOString()\n    }\n  }\n}];"
+      },
+      "id": "2b30e5d0-9e65-4558-ac48-15b8b1560710",
+      "name": "Execution Summary",
+      "type": "n8n-nodes-base.code",
+      "position": [
+        1680,
+        624
+      ],
+      "typeVersion": 2
+    },
+    {
+      "parameters": {
+        "content": "## How it works\n* **Daily Trigger**: Cron node runs workflow every day at 9 AM\n* **Get Shipments List**: Fetches all shipment data from Google Sheet\n* **Filter Active Shipments**: Excludes delivered orders and empty tracking numbers\n* **Route by Courier**: Directs shipments to appropriate API (Delhivery or DHL)\n* **Track via APIs**: Makes real-time tracking calls to courier services\n* **Parse Tracking Data**: Normalizes different API responses and detects status changes\n* **Check Status Change**: Only processes shipments with actual status updates\n* **Update & Notify**: Simultaneously updates Google Sheet, sends WhatsApp message, and email notification\n* **Execution Summary**: Logs workflow performance metrics",
+        "height": 320,
+        "width": 660,
+        "color": 4
+      },
+      "id": "9eeb50c6-cdc0-4d8b-80a8-0bfde2ffc7ee",
+      "name": "Sticky Note",
+      "type": "n8n-nodes-base.stickyNote",
+      "position": [
+        0,
+        0
+      ],
+      "typeVersion": 1
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "Daily Trigger": {
+      "main": [
+        [
+          {
+            "node": "Get Shipments List",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Track via DHL": {
+      "main": [
+        [
+          {
+            "node": "Parse Tracking Data",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Route by Courier": {
+      "main": [
+        [
+          {
+            "node": "Track via Delhivery",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Track via DHL",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Send Email Update": {
+      "main": [
+        [
+          {
+            "node": "Execution Summary",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Get Shipments List": {
+      "main": [
+        [
+          {
+            "node": "Filter Active Shipments",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Check Status Change": {
+      "main": [
+        [
+          {
+            "node": "Update Google Sheet",
+            "type": "main",
+            "index": 0
+          },
+          {
+            "node": "Send WhatsApp Update",
+            "type": "main",
+            "index": 0
+          },
+          {
+            "node": "Send Email Update",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Parse Tracking Data": {
+      "main": [
+        [
+          {
+            "node": "Check Status Change",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Track via Delhivery": {
+      "main": [
+        [
+          {
+            "node": "Parse Tracking Data",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Update Google Sheet": {
+      "main": [
+        [
+          {
+            "node": "Execution Summary",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Send WhatsApp Update": {
+      "main": [
+        [
+          {
+            "node": "Execution Summary",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Filter Active Shipments": {
+      "main": [
+        [
+          {
+            "node": "Route by Courier",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1",
+    "binaryMode": "separate"
+  },
+  "versionId": "950b040e-0ad0-470c-96e7-765b32a5b934",
+  "meta": {
+    "instanceId": "8423ef9354615071201f014b4e3db4a1a01808210ebfcdbebc34dd0494c0064b"
+  },
+  "id": "WWwhNiq6ZC1fk7rm",
+  "tags": []
+}
